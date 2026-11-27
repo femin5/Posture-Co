@@ -1,0 +1,40 @@
+{
+  "products": [
+    {
+      "id": "1",
+      "name": "ErgoFlex Chair",
+      "category": "Chairs",
+      "price": 18999,
+      "description": "A supportive everyday chair with breathable mesh, adjustable lumbar support, and a considered silhouette.",
+      "image": "/images/products/ErgonomicChair.png",
+      "badge": "Bestseller"
+    },
+    {
+      "id": "2",
+      "name": "MoveDesk Pro",
+      "category": "Desks",
+      "price": 32999,
+      "description": "A spacious, beautifully simple desk designed to make room for your best work.",
+      "image": "/images/products/desk.png",
+      "badge": "Made for focus"
+    },
+    {
+      "id": "3",
+      "name": "Focus Pod",
+      "category": "Accessories",
+      "price": 7499,
+      "description": "A tidy home for the small essentials that help you stay focused throughout the day.",
+      "image": "/images/products/focuspod.png"
+    }
+  ],
+  "users": [
+    {
+      "fullName": "muhammed femin",
+      "email": "muhammedfemin5@gmail.com",
+      "password": "femin1234",
+      "createdAt": "2026-11-27T05:40:21.298Z",
+      "id": "jFRKPtTxjg4"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
