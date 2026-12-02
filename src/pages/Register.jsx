@@ -1,48 +1,47 @@
 
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import logo from "../assets/images/Logo.png";
 import { setUser } from "../app/features/authSlice";
-import {
-  getUserByEmail,
-  registerUser,
-} from "../services/authApi";
+import { getUserByEmail, registerUser} from "../services/authApi";
+import useAuthForm from "../hooks/useAuthForm";
+import useForm from "../hooks/useForm";
 
 function Register() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [message, setMessage] = useState("");
-  const [isError, setIsError] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const {
+    showPassword,
+    setShowPassword,
+    message,
+    isError,
+    isLoading,
+    setIsLoading,
+    clearMessage,
+    showError,
+  } = useAuthForm();
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  async function handleFormSubmit(formData) {
+    clearMessage();
 
-    setMessage("");
-    setIsError(false);
-
-    const formData = new FormData(event.currentTarget);
-
-    const fullName = formData.get("fullName").trim();
-    const email = formData.get("email").trim().toLowerCase();
-    const password = formData.get("password");
-    const confirmPassword = formData.get("confirmPassword");
+    const fullName = formData.fullName.trim();
+    const email = formData.email.trim().toLowerCase();
+    const password = formData.password;
+    const confirmPassword = formData.confirmPassword;
 
     if (password.length < 8) {
-      setMessage("Password must contain at least 8 characters.");
-      setIsError(true);
+      showError("Password must contain at least 8 characters.");
       return;
     }
 
     if (password !== confirmPassword) {
-      setMessage("Those passwords don't match. Please check and try again.");
-      setIsError(true);
+      showError(
+        "Those passwords don't match. Please check and try again."
+      );
       return;
     }
 
@@ -52,8 +51,7 @@ function Register() {
       const existingUsers = await getUserByEmail(email);
 
       if (existingUsers.length > 0) {
-        setMessage("An account with this email already exists.");
-        setIsError(true);
+        showError("An account with this email already exists.");
         return;
       }
 
@@ -64,25 +62,34 @@ function Register() {
         createdAt: new Date().toISOString(),
       });
 
-      const { password: _, ...safeUser } = newUser;
+      const safeUser = { ...newUser };
+      delete safeUser.password;
 
       dispatch(setUser(safeUser));
-
       navigate("/");
     } catch (error) {
       console.error("Registration failed:", error);
-      setMessage("Unable to create your account. Please try again.");
-      setIsError(true);
+      showError("Unable to create your account. Please try again.");
     } finally {
       setIsLoading(false);
     }
   }
 
+  const { form, handleChange, handleSubmit } = useForm(
+    {
+      fullName: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+    handleFormSubmit
+  );
+
   return (
     <div>
       <Navbar />
 
-      <main className="flex min-h-[65vh] items-center justify-center bg-white px-5 py-12 sm:py-16">
+      <main className="flex min-h-[65vh] items-center justify-center bg-white px-5 pb-12 pt-[115px] min-[651px]:pb-16 min-[651px]:pt-[142px]">
         <section className="w-full max-w-[500px] bg-white px-6 py-8 shadow-[0_12px_50px_rgba(36,40,33,0.06)] sm:px-12 sm:py-10">
           <Link to="/" className="mb-7 flex justify-center">
             <img
@@ -110,6 +117,8 @@ function Register() {
               <input
                 type="text"
                 name="fullName"
+                value={form.fullName}
+                onChange={handleChange}
                 autoComplete="name"
                 placeholder="Your name"
                 required
@@ -122,6 +131,8 @@ function Register() {
               <input
                 type="email"
                 name="email"
+                value={form.email}
+                onChange={handleChange}
                 autoComplete="email"
                 placeholder="you@example.com"
                 required
@@ -131,11 +142,12 @@ function Register() {
 
             <label className="grid gap-2 text-[11px] font-medium text-[#55594f]">
               Password
-
               <span className="relative block">
                 <input
                   type={showPassword ? "text" : "password"}
                   name="password"
+                  value={form.password}
+                  onChange={handleChange}
                   autoComplete="new-password"
                   minLength={8}
                   placeholder="At least 8 characters"
@@ -145,11 +157,19 @@ function Register() {
 
                 <button
                   type="button"
-                  onClick={() => setShowPassword((visible) => !visible)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() =>
+                    setShowPassword((visible) => !visible)
+                  }
+                  aria-label={
+                    showPassword ? "Hide password" : "Show password"
+                  }
                   className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#7c8076] hover:text-ink"
                 >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  {showPassword ? (
+                    <EyeOff size={17} />
+                  ) : (
+                    <Eye size={17} />
+                  )}
                 </button>
               </span>
             </label>
@@ -159,6 +179,8 @@ function Register() {
               <input
                 type={showPassword ? "text" : "password"}
                 name="confirmPassword"
+                value={form.confirmPassword}
+                onChange={handleChange}
                 autoComplete="new-password"
                 placeholder="Enter your password again"
                 required
@@ -169,7 +191,7 @@ function Register() {
             <button
               type="submit"
               disabled={isLoading}
-              className="mt-1 inline-flex h-12 w-full items-center justify-center gap-3 bg-green px-5 text-xs font-semibold text-white transition-colors hover:bg-[#2f352b] disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-1 inline-flex h-12 w-full items-center justify-center gap-3 bg-green px-5 text-xs font-semibold text-black"
             >
               {isLoading ? "Creating account..." : "Create account"}
               {!isLoading && <ArrowRight size={16} />}

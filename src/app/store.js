@@ -1,78 +1,144 @@
-
 import { configureStore } from "@reduxjs/toolkit";
-import cartReducer from "./features/cartSlice";
+
+import cartReducer, {
+  clearCart,
+  restoreCart,
+} from "./features/cartSlice";
+
 import authReducer from "./features/authSlice";
 
-const CART_STORAGE_KEY = "postureco-cart";
+import wishlistReducer, {
+  clearWishlist,
+  restoreWishlist,
+} from "./features/wishlistSlice";
 
-// Restore and validate the saved cart
-function loadCart() {
+function getSavedUser() {
   try {
-    const savedCart = globalThis.localStorage.getItem(
-      CART_STORAGE_KEY
+    const savedUser = localStorage.getItem("user");
+    return savedUser ? JSON.parse(savedUser) : null;
+  } catch {
+    localStorage.removeItem("user");
+    return null;
+  }
+}
+
+function getUserId(user) {
+  return user?.id == null ? null : String(user.id);
+}
+
+function getStorageKey(type, userId) {
+  return `postureco-${type}-${userId}`;
+}
+
+function loadUserData(type, userId) {
+  if (!userId) return [];
+
+  try {
+    const saved = localStorage.getItem(
+      getStorageKey(type, userId)
     );
 
-    if (!savedCart) {
-      return [];
-    }
+    const data = saved ? JSON.parse(saved) : [];
 
-    const cart = JSON.parse(savedCart);
-
-    const isValidCart =
-      Array.isArray(cart) &&
-      cart.every(
-        (item) =>
-          item !== null &&
-          typeof item === "object" &&
-          typeof item.id === "string" &&
-          typeof item.name === "string" &&
-          typeof item.image === "string" &&
-          Number.isFinite(item.price) &&
-          item.price >= 0 &&
-          Number.isInteger(item.quantity) &&
-          item.quantity > 0
-      );
-
-    if (!isValidCart) {
-      throw new TypeError(
-        "Saved cart data has an invalid structure."
-      );
-    }
-
-    return cart;
-  } catch (error) {
-    console.error(
-      "Could not restore the saved cart:",
-      error
-    );
-
+    return Array.isArray(data) ? data : [];
+  } catch {
     return [];
   }
 }
 
-// Create the Redux store
+const savedUser = getSavedUser();
+const savedUserId = getUserId(savedUser);
+
 export const store = configureStore({
   reducer: {
-    cart: cartReducer,
     auth: authReducer,
+    cart: cartReducer,
+    wishlist: wishlistReducer,
   },
 
   preloadedState: {
-    cart: loadCart(),
+    auth: {
+      user: savedUser,
+      isAuthenticated: Boolean(savedUserId),
+    },
+
+    cart: loadUserData("cart", savedUserId),
+
+    wishlist: {
+      items: loadUserData("wishlist", savedUserId),
+    },
   },
 });
 
-// Automatically save cart changes
+let previousUserId = savedUserId;
+let handlingUserChange = false;
+
 store.subscribe(() => {
+  if (handlingUserChange) return;
+
+  const state = store.getState();
+
+  const currentUserId = state.auth.isAuthenticated
+    ? getUserId(state.auth.user)
+    : null;
+
+  if (currentUserId !== previousUserId) {
+    previousUserId = currentUserId;
+    handlingUserChange = true;
+
+    try {
+      store.dispatch(clearCart());
+      store.dispatch(clearWishlist());
+
+      if (currentUserId) {
+        store.dispatch(
+          restoreCart(loadUserData("cart", currentUserId))
+        );
+
+        store.dispatch(
+          restoreWishlist(
+            loadUserData("wishlist", currentUserId)
+          )
+        );
+      }
+    } finally {
+      handlingUserChange = false;
+    }
+
+    const updatedState = store.getState();
+
+    if (currentUserId) {
+      try {
+        localStorage.setItem(
+          getStorageKey("cart", currentUserId),
+          JSON.stringify(updatedState.cart)
+        );
+
+        localStorage.setItem(
+          getStorageKey("wishlist", currentUserId),
+          JSON.stringify(updatedState.wishlist.items)
+        );
+      } catch (error) {
+        console.error("Could not save user data:", error);
+      }
+    }
+
+    return;
+  }
+
+  if (!currentUserId) return;
+
   try {
-    globalThis.localStorage.setItem(
-      CART_STORAGE_KEY,
-      JSON.stringify(store.getState().cart)
+    localStorage.setItem(
+      getStorageKey("cart", currentUserId),
+      JSON.stringify(state.cart)
+    );
+
+    localStorage.setItem(
+      getStorageKey("wishlist", currentUserId),
+      JSON.stringify(state.wishlist.items)
     );
   } catch (error) {
-    console.error(
-      "Could not save the cart:",
-      error
-    );
+    console.error("Could not save cart or wishlist:", error);
   }
 });

@@ -1,10 +1,7 @@
-
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useProducts } from "./hooks/UseProducts";
-import { useDispatch } from "react-redux";
+import { useProducts } from "../hooks/useProduct";
 import { useSearchParams } from "react-router-dom";
-import { addToCart } from "../app/features/cartSlice";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import ProductGrid from "../components/ProductGrid";
@@ -14,26 +11,20 @@ const categories = ["All", "Chairs", "Desks", "Work Pods", "Accessories"];
 function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState("");
-  const dispatch = useDispatch();
+  const [sortOrder, setSortOrder] = useState("default");
 
-  // Fetch products from JSON Server
-    const {
-      data: products = [],
-      isLoading,
-      isError,
-    } = useProducts();
-
-  // Read the selected category from the URL
+  const {
+    data: products = [],
+    isLoading,
+    isError,
+  } = useProducts();
   const requestedCategory = searchParams.get("category");
 
   const activeCategory = categories.includes(requestedCategory)
     ? requestedCategory
     : "All";
-
-  // Filter products by category and search text
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
-
     return products.filter((product) => {
       const matchesCategory =
         activeCategory === "All" ||
@@ -50,7 +41,6 @@ function Products() {
       return matchesCategory && matchesSearch;
     });
   }, [products, activeCategory, search]);
-
   function chooseCategory(category) {
     if (category === "All") {
       setSearchParams({});
@@ -59,16 +49,29 @@ function Products() {
     }
   }
 
+  const sortedProducts = useMemo(() => {
+    const result = [...filteredProducts];
+
+    if (sortOrder === "low-to-high") {
+      result.sort((a, b) => a.price - b.price);
+    } else if (sortOrder === "high-to-low") {
+      result.sort((a, b) => b.price - a.price);
+    }
+
+    return result;
+  }, [filteredProducts, sortOrder]);
+
   return (
     <div>
       <Navbar />
 
-      <main className="min-h-[65vh]">
+      <main className="min-h-[65vh] pt-[67px] min-[651px]:pt-[78px]">
         <section
           className="px-[5%] pb-[65px] pt-6 sm:px-[9%] sm:pb-[95px] sm:pt-[39px]"
           aria-label="Product collection"
         >
           <div className="flex flex-col-reverse items-stretch gap-[15px] border-b border-line pb-[18px] sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+      
             <div
               className="flex flex-wrap gap-0.5 sm:gap-[7px]"
               aria-label="Filter by category"
@@ -90,20 +93,35 @@ function Products() {
               ))}
             </div>
 
-            <label className="flex h-[39px] w-full items-center gap-[9px] border border-[#e1dfd7] px-[11px] text-[#777a71] sm:w-[min(290px,100%)]">
-              <Search size={17} />
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+              <label className="flex h-[39px] w-full items-center gap-[9px] border border-[#e1dfd7] px-[11px] text-[#777a71] sm:w-[min(290px,100%)]">
+                <Search size={17} />
 
-              <input
-                type="search"
-                className="w-full border-0 bg-transparent text-[10px] text-ink outline-none placeholder:text-[#999b93]"
-                placeholder="Search the collection"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                aria-label="Search products"
-              />
+                <input
+                  type="search"
+                  className="w-full border-0 bg-transparent text-[10px] text-ink outline-none placeholder:text-[#999b93]"
+                  placeholder="Search the collection"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  aria-label="Search products"
+                />
+              </label>
 
-              <SlidersHorizontal size={16} className="flex-none" />
-            </label>
+              <select
+                value={sortOrder}
+                onChange={(event) => setSortOrder(event.target.value)}
+                aria-label="Sort products by price"
+                className="h-[39px] w-full cursor-pointer border border-[#e1dfd7] bg-white px-3 text-[10px] text-[#55594f] outline-none sm:w-[175px]"
+              >
+                <option value="default">Sort: Recommended</option>
+                <option value="low-to-high">
+                  Price: Low to High
+                </option>
+                <option value="high-to-low">
+                  Price: High to Low
+                </option>
+              </select>
+            </div>
           </div>
 
           {isLoading ? (
@@ -118,7 +136,7 @@ function Products() {
             <>
               <div className="flex justify-between py-5 text-[9px] text-[#82857b] sm:text-[10px]">
                 <span>
-                  {filteredProducts.length} thoughtfully made pieces
+                  {sortedProducts.length} thoughtfully made pieces
                 </span>
 
                 {search && (
@@ -126,13 +144,8 @@ function Products() {
                 )}
               </div>
 
-              {filteredProducts.length > 0 ? (
-                <ProductGrid
-                  products={filteredProducts}
-                  onAddToCart={(product) =>
-                    dispatch(addToCart(product))
-                  }
-                />
+              {sortedProducts.length > 0 ? (
+                <ProductGrid products={sortedProducts} />
               ) : (
                 <p className="py-10 text-center text-sm text-gray-500">
                   No products found. Try another search or category.

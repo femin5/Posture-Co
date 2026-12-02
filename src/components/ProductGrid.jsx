@@ -1,7 +1,6 @@
-
 import ProductCard from "./ProductCard";
 
-function ProductGrid({ products = [], onAddToCart }) {
+function ProductGrid({ products = [] }) {
   if (products.length === 0) {
     return (
       <p className="py-10 text-center text-sm text-gray-500">
@@ -16,7 +15,6 @@ function ProductGrid({ products = [], onAddToCart }) {
         <ProductCard
           key={product.id}
           product={product}
-          onAddToCart={onAddToCart}
         />
       ))}
     </div>

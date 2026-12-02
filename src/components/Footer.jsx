@@ -4,10 +4,8 @@ import { Link } from "react-router-dom";
 function Footer() {
   return (
     <footer className="bg-[#f7f7f7] px-[7%] pb-5 pt-12 sm:pt-16 md:px-[9%]">
-      {/* Main Footer */}
       <div className="grid grid-cols-1 gap-10 pb-10 sm:grid-cols-2 sm:gap-x-8 md:grid-cols-[1.5fr_0.7fr_1fr] md:gap-12 md:pb-12">
         
-        {/* Brand Information */}
         <div>
           <Link
             to="/"
@@ -22,7 +20,7 @@ function Footer() {
           </p>
         </div>
 
-        {/* Explore Links */}
+        
         <div className="flex flex-col items-start gap-3">
           <h3 className="mb-2 text-sm font-medium text-[#292b26]">
             Explore
@@ -50,7 +48,7 @@ function Footer() {
           </Link>
         </div>
 
-        {/* Brand Message */}
+        
         <div>
           <h3 className="mb-5 text-sm font-medium text-[#292b26]">
             A note from us
@@ -70,7 +68,7 @@ function Footer() {
         </div>
       </div>
 
-      {/* Copyright */}
+      
       <div className="flex flex-col gap-3 border-t border-[#d9d7cf] pt-5 text-[9px] text-[#85877f] sm:flex-row sm:items-center sm:justify-between">
         <span>
           © {new Date().getFullYear()} Posture&Co. All rights reserved.

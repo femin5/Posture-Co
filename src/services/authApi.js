@@ -1,4 +1,3 @@
-
 import apiClient from "./apiClient";
 
 export async function registerUser(userData) {
@@ -13,7 +12,6 @@ export async function getUserByEmail(email) {
 
   return response.data;
 }
-
 export async function getUserById(id) {
   const response = await apiClient.get(`/users/${id}`);
   return response.data;

@@ -5,6 +5,7 @@
       "name": "ErgoFlex Chair",
       "category": "Chairs",
       "price": 18999,
+      "stock": 25,
       "description": "A supportive everyday chair with breathable mesh, adjustable lumbar support, and a considered silhouette.",
       "image": "/images/products/ErgonomicChair.png",
       "badge": "Bestseller"
@@ -14,6 +15,7 @@
       "name": "MoveDesk Pro",
       "category": "Desks",
       "price": 32999,
+      "stock": 5,
       "description": "A spacious, beautifully simple desk designed to make room for your best work.",
       "image": "/images/products/desk.png",
       "badge": "Made for focus"
@@ -21,10 +23,103 @@
     {
       "id": "3",
       "name": "Focus Pod",
-      "category": "Accessories",
-      "price": 7499,
+      "category": "Work Pods",
+      "price": 110000,
+      "stock": 0,
       "description": "A tidy home for the small essentials that help you stay focused throughout the day.",
       "image": "/images/products/focuspod.png"
+    },
+    {
+      "id": "4",
+      "name": "ErgoFlex Pro Chair",
+      "category": "Chairs",
+      "price": 24999,
+      "stock": 0,
+      "description": "A premium ergonomic chair with adjustable support and breathable mesh for long working hours.",
+      "image": "/images/products/ErgoFlexPro.png",
+      "badge": "Premium"
+    },
+    {
+      "id": "5",
+      "name": "Elevate Standing Desk",
+      "category": "Desks",
+      "price": 39999,
+      "stock": 6,
+      "description": "A height-adjustable standing desk designed to help you move comfortably throughout your workday.",
+      "image": "/images/products/ElevateDesk.png",
+      "badge": "Bestseller"
+    },
+    {
+      "id": "6",
+      "name": "Comfort Footrest",
+      "category": "Accessories",
+      "price": 2499,
+      "stock": 15,
+      "description": "A supportive footrest that encourages a comfortable sitting position at your desk.",
+      "image": "/images/products/Footrest.png"
+    },
+    {
+      "id": "7",
+      "name": "Lift Laptop Stand",
+      "category": "Accessories",
+      "price": 3499,
+      "stock": 12,
+      "description": "A minimalist laptop stand that raises your screen for a more comfortable desk setup.",
+      "image": "/images/products/LaptopStand.png"
+    },
+    {
+      "id": "8",
+      "name": "Pivot Monitor Arm",
+      "category": "Accessories",
+      "price": 4999,
+      "stock": 10,
+      "description": "A flexible monitor arm that frees up desk space and makes screen positioning easier.",
+      "image": "/images/products/MonitorArm.png"
+    },
+    {
+      "id": "9",
+      "name": "Align Lumbar Cushion",
+      "category": "Accessories",
+      "price": 1999,
+      "stock": 20,
+      "description": "A supportive lumbar cushion designed to add comfort to your everyday seating.",
+      "image": "/images/products/LumbarCushion.png"
+    },
+    {
+      "id": "10",
+      "name": "Balance Kneeling Chair",
+      "category": "Chairs",
+      "price": 12999,
+      "stock": 7,
+      "description": "An alternative seating option designed to encourage an open sitting posture.",
+      "image": "/images/products/KneelingChair.png"
+    },
+    {
+      "id": "11",
+      "name": "Elevate Monitor Riser",
+      "category": "Accessories",
+      "price": 2999,
+      "stock": 9,
+      "description": "A clean-lined monitor riser that elevates your screen and creates extra storage space.",
+      "image": "/images/products/MonitorRiser.png"
+    },
+    {
+      "id": "12",
+      "name": "Studio Task Chair",
+      "category": "Chairs",
+      "price": 15999,
+      "stock": 6,
+      "description": "A versatile task chair combining everyday comfort with a simple, contemporary design.",
+      "image": "/images/products/StudioChair.png"
+    },
+    {
+      "id": "13",
+      "name": "Tidy Cable Tray",
+      "category": "Accessories",
+      "price": 1499,
+      "stock": 18,
+      "description": "A practical under-desk cable tray that keeps wires organised and your workspace uncluttered.",
+      "image": "/images/products/CableTray.png"
     }
   ],
   "users": [
@@ -33,7 +128,451 @@
       "email": "muhammedfemin5@gmail.com",
       "password": "femin1234",
       "createdAt": "2026-11-27T05:40:21.298Z",
-      "id": "jFRKPtTxjg4"
+      "id": "jFRKPtTxjg4",
+      "address": "calicut",
+      "city": "kozhikode",
+      "postalCode": "673508"
+    },
+    {
+      "fullName": "sreelesh",
+      "email": "sreelesh@gmail.com",
+      "password": "sreelesh",
+      "createdAt": "2026-11-30T11:51:09.109Z",
+      "id": "JZLmt0xfN5U"
+    },
+    {
+      "fullName": "aslam",
+      "email": "aslam@gmail.com",
+      "password": "aslam1234",
+      "createdAt": "2026-11-30T12:24:51.115Z",
+      "id": "Ukeo6f1uS68"
+    }
+  ],
+  "orders": [
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "2",
+          "name": "MoveDesk Pro",
+          "image": "/images/products/desk.png",
+          "price": 32999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 32999,
+      "delivery": 0,
+      "total": 32999,
+      "status": "Placed",
+      "createdAt": "2026-11-30T09:28:53.743Z",
+      "id": "2-AhvMaaWrc"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 2
+        }
+      ],
+      "subtotal": 37998,
+      "delivery": 0,
+      "total": 37998,
+      "status": "Placed",
+      "createdAt": "2026-11-30T09:32:39.411Z",
+      "id": "wruHmkYPflg"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 5
+        }
+      ],
+      "subtotal": 94995,
+      "delivery": 0,
+      "total": 94995,
+      "status": "Placed",
+      "createdAt": "2026-11-30T09:44:31.287Z",
+      "id": "-bzw5tltQM8"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "3",
+          "name": "Focus Pod",
+          "image": "/images/products/focuspod.png",
+          "price": 110000,
+          "quantity": 3
+        }
+      ],
+      "subtotal": 330000,
+      "delivery": 0,
+      "total": 330000,
+      "status": "CANCELLED",
+      "createdAt": "2026-11-30T09:45:06.977Z",
+      "id": "3CprTi692RQ"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "3",
+          "name": "Focus Pod",
+          "image": "/images/products/focuspod.png",
+          "price": 110000,
+          "quantity": 3
+        }
+      ],
+      "subtotal": 330000,
+      "delivery": 0,
+      "total": 330000,
+      "status": "CANCELLED",
+      "createdAt": "2026-11-30T09:48:20.491Z",
+      "id": "-qWiGvKhBRA"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "2",
+          "name": "MoveDesk Pro",
+          "image": "/images/products/desk.png",
+          "price": 32999,
+          "quantity": 2
+        }
+      ],
+      "subtotal": 65998,
+      "delivery": 0,
+      "total": 65998,
+      "status": "Placed",
+      "createdAt": "2026-11-30T11:05:31.563Z",
+      "id": "i4XJmLh7-xs"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "2",
+          "name": "MoveDesk Pro",
+          "image": "/images/products/desk.png",
+          "price": 32999,
+          "quantity": 4
+        }
+      ],
+      "subtotal": 131996,
+      "delivery": 0,
+      "total": 131996,
+      "status": "Placed",
+      "createdAt": "2026-11-30T11:35:08.889Z",
+      "id": "X1N2LHHjxfY"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "3",
+          "name": "Focus Pod",
+          "image": "/images/products/focuspod.png",
+          "price": 110000,
+          "quantity": 3
+        }
+      ],
+      "subtotal": 330000,
+      "delivery": 0,
+      "total": 330000,
+      "status": "Placed",
+      "createdAt": "2026-11-30T11:35:30.618Z",
+      "id": "ESntL8VOAmg"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "3",
+          "name": "Focus Pod",
+          "image": "/images/products/focuspod.png",
+          "price": 110000,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 110000,
+      "delivery": 0,
+      "total": 110000,
+      "status": "Placed",
+      "createdAt": "2026-11-30T11:35:41.300Z",
+      "id": "8yIz12iZcQU"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "3",
+          "name": "Focus Pod",
+          "image": "/images/products/focuspod.png",
+          "price": 110000,
+          "quantity": 3
+        }
+      ],
+      "subtotal": 330000,
+      "delivery": 0,
+      "total": 330000,
+      "status": "Placed",
+      "createdAt": "2026-11-30T11:35:50.957Z",
+      "id": "3_0fiVZS5Zk"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "3",
+          "name": "Focus Pod",
+          "image": "/images/products/focuspod.png",
+          "price": 110000,
+          "quantity": 3
+        }
+      ],
+      "subtotal": 330000,
+      "delivery": 0,
+      "total": 330000,
+      "status": "Placed",
+      "createdAt": "2026-11-30T11:38:35.540Z",
+      "id": "DWZocfi2raE"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "3",
+          "name": "Focus Pod",
+          "image": "/images/products/focuspod.png",
+          "price": 110000,
+          "quantity": 3
+        }
+      ],
+      "subtotal": 330000,
+      "delivery": 0,
+      "total": 330000,
+      "status": "Placed",
+      "createdAt": "2026-11-30T11:42:12.857Z",
+      "id": "oj3AqzRmzjI"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "4",
+          "name": "ErgoFlex Pro Chair",
+          "image": "/images/products/ErgoFlexPro.png",
+          "price": 24999,
+          "quantity": 4
+        }
+      ],
+      "subtotal": 99996,
+      "delivery": 0,
+      "total": 99996,
+      "status": "Placed",
+      "createdAt": "2026-11-30T11:46:53.242Z",
+      "id": "YjeKie_q88E"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 18999,
+      "delivery": 0,
+      "total": 18999,
+      "status": "Placed",
+      "createdAt": "2026-11-30T12:18:23.964Z",
+      "id": "v296BaPHQw8"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "2",
+          "name": "MoveDesk Pro",
+          "image": "/images/products/desk.png",
+          "price": 32999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 32999,
+      "delivery": 0,
+      "total": 32999,
+      "status": "Placed",
+      "createdAt": "2026-11-30T12:22:48.638Z",
+      "id": "TzAOanILvLk"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "64545",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 18999,
+      "delivery": 0,
+      "total": 18999,
+      "status": "CANCELLED",
+      "createdAt": "2026-11-30T12:28:31.607Z",
+      "id": "7fvCPSjqJZ4"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "2",
+          "name": "MoveDesk Pro",
+          "image": "/images/products/desk.png",
+          "price": 32999,
+          "quantity": 2
+        }
+      ],
+      "subtotal": 65998,
+      "delivery": 0,
+      "total": 65998,
+      "status": "Placed",
+      "createdAt": "2026-12-01T12:38:29.492Z",
+      "id": "nIiF_cUHqL8"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

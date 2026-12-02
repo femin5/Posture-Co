@@ -1,17 +1,23 @@
 
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { useDispatch } from "react-redux";
-import { Link, useParams } from "react-router-dom";
-
-import { addToCart } from "../app/features/cartSlice";
+import { useState } from "react";
+import {
+  Link,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
-import { useProducts } from "./hooks/UseProducts";
+import { useProducts } from "../hooks/useProduct";
+import useCart from "../hooks/useCart";
 import { formatPrice } from "../utils/formatPrice";
 
 function ProductDetails() {
   const { id } = useParams();
-  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { addItem } = useCart();
+
+  const [quantity, setQuantity] = useState(1);
 
   const {
     data: products = [],
@@ -23,11 +29,57 @@ function ProductDetails() {
     (item) => String(item.id) === id
   );
 
+  const stock = Number(product?.stock);
+
+  const isOutOfStock =
+    !Number.isInteger(stock) || stock <= 0;
+
+  const isInvalidQuantity =
+    !Number.isInteger(quantity) ||
+    quantity < 1 ||
+    quantity > stock;
+
+  const decreaseQuantity = () => {
+    setQuantity((prev) => Math.max(1, prev - 1));
+  };
+
+  const increaseQuantity = () => {
+    setQuantity((prev) =>
+      Math.min(stock, prev + 1)
+    );
+  };
+
+  const handleAddToCart = () => {
+    if (!product || isOutOfStock || isInvalidQuantity) {
+      return;
+    }
+
+    addItem({
+      ...product,
+      quantity,
+    });
+  };
+
+  const handleBuyNow = () => {
+    if (!product || isOutOfStock || isInvalidQuantity) {
+      return;
+    }
+
+    navigate("/checkout", {
+      state: {
+        buyNowProduct: {
+          ...product,
+          quantity,
+        },
+      },
+    });
+  };
+
   if (isLoading) {
     return (
       <div>
         <Navbar />
-        <main className="flex min-h-[55vh] items-center justify-center px-[9%] py-12">
+        <main className="flex min-h-[55vh] items-center justify-center px-[9%] pb-12 pt-[79px] min-[651px]:pt-[90px]">
           <p className="text-sm text-[#73766d]">
             Loading product...
           </p>
@@ -41,7 +93,7 @@ function ProductDetails() {
     return (
       <div>
         <Navbar />
-        <main className="min-h-[55vh] px-[9%] py-[12vh] text-center">
+        <main className="min-h-[55vh] px-[9%] pb-[12vh] pt-[calc(12vh+67px)] text-center min-[651px]:pt-[calc(12vh+78px)]">
           <p className="m-0 text-[10px] font-semibold uppercase leading-[1.6] tracking-[0.18em] text-[#74776c]">
             Not quite the right fit
           </p>
@@ -69,7 +121,7 @@ function ProductDetails() {
     <div>
       <Navbar />
 
-      <main className="min-h-[58vh] px-[5%] pb-[65px] pt-[27px] sm:px-[6%] sm:pt-[42px] lg:px-[9%] lg:pb-24">
+      <main className="min-h-[58vh] px-[5%] pb-[65px] pt-[94px] min-[651px]:pt-[120px] sm:px-[6%] lg:px-[9%] lg:pb-24">
         <Link
           to="/products"
           className="inline-flex items-center gap-[9px] text-[10px] text-[#73766d] transition-colors hover:text-ink"
@@ -104,18 +156,90 @@ function ProductDetails() {
               {product.description}
             </p>
 
-            <button
-              type="button"
-              onClick={() => dispatch(addToCart(product))}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-[25px] rounded-sm bg-green px-5 text-[11px] font-semibold text-white transition-colors hover:bg-[#2f352b]"
+            <p
+              className={`mb-4 text-xs ${
+                isOutOfStock
+                  ? "text-red-600"
+                  : stock <= 5
+                    ? "text-orange-600"
+                    : "text-[#6e7168]"
+              }`}
             >
-              Add to bag
-              <ArrowRight size={17} />
-            </button>
+              {isOutOfStock
+                ? "Currently out of stock"
+                : stock <= 5
+                  ? `Only ${stock} left in stock`
+                  : `${stock} available`}
+            </p>
+
+            
+            <div className="mb-5">
+              <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6e7168]">
+                Quantity
+              </p>
+
+              <div className="inline-flex h-11 items-center border border-line">
+                <button
+                  type="button"
+                  onClick={decreaseQuantity}
+                  disabled={quantity <= 1 || isOutOfStock}
+                  aria-label="Decrease quantity"
+                  className="flex h-full w-11 items-center justify-center text-lg transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  −
+                </button>
+
+                <span
+                  className="min-w-10 text-center text-xs"
+                  aria-live="polite"
+                >
+                  {quantity}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={increaseQuantity}
+                  disabled={
+                    isOutOfStock || quantity >= stock
+                  }
+                  aria-label="Increase quantity"
+                  className="flex h-full w-11 items-center justify-center text-lg transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            
+            <div className="grid gap-3">
+              <button
+                type="button"
+                disabled={
+                  isOutOfStock || isInvalidQuantity
+                }
+                onClick={handleAddToCart}
+                className="inline-flex min-h-12 w-full items-center justify-center gap-[25px] rounded-sm bg-green border-green px-5 text-[11px] font-semibold text-black"
+              >
+                Add to bag
+                <ArrowRight size={17} />
+              </button>
+
+              <button
+                type="button"
+                disabled={
+                  isOutOfStock || isInvalidQuantity
+                }
+                onClick={handleBuyNow}
+                className="inline-flex min-h-12 w-full items-center justify-center gap-[25px] rounded-sm border border-green px-5 text-[11px] font-semibold text-green transition-colors hover:bg-green hover:text-black"
+              >
+                Buy now
+                <ArrowRight size={17} />
+              </button>
+            </div>
 
             <div className="mt-[25px] grid gap-3 border-t border-line pt-[19px]">
               <p className="m-0 flex items-center gap-[10px] text-[10px] text-[#6a6e64]">
-                <Check size={16} className="text-[#78806f}" />
+                <Check size={16} className="text-[#78806f]" />
                 Carefully selected, made to last
               </p>
 

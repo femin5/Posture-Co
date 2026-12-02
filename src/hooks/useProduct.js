@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import getProducts from "../../data/products";
+import getProducts from "../services/productsApi";
 
-export function useProducts() {
+export  function useProducts() {
   return useQuery({
     queryKey: ["products"],
     queryFn: getProducts,

@@ -1,5 +1,5 @@
 
-import apiClient from "../services/apiClient";
+import apiClient from "./apiClient";
 
 const getProducts = async () => {
   const response = await apiClient.get("/products");

@@ -1,126 +1,359 @@
-import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import { useState } from "react";
 import {
-  removeFromCart,
-  updateQuantity,
-} from "../app/features/cartSlice";
+  ArrowLeft,
+  ArrowRight,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Trash2,
+} from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import useCart from "../hooks/useCart";
+import useAuth from "../hooks/useAuth";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
+import CheckoutModal from "../components/CheckoutModal";
 import { formatPrice } from "../utils/formatPrice";
 
 const FREE_DELIVERY_THRESHOLD = 10000;
 const DELIVERY_FEE = 499;
 
 function Cart() {
-  const cart = useSelector((state) => state.cart);
-  const dispatch = useDispatch();
-  const subtotal = cart.reduce(
-    (total, product) => total + product.price * product.quantity,
-    0,
-  );
-  const itemCount = cart.reduce((total, product) => total + product.quantity, 0);
-  const delivery = subtotal >= FREE_DELIVERY_THRESHOLD || subtotal === 0
-    ? 0
-    : DELIVERY_FEE;
+  const {
+    cartItems,
+    cartCount,
+    cartTotal,
+    updateItemQuantity,
+    removeItem,
+  } = useCart();
+
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+
+  const [isCheckoutModalOpen, setIsCheckoutModalOpen] =
+    useState(false);
+
+  const visibleCartItems = isAuthenticated ? cartItems : [];
+  const visibleCartCount = isAuthenticated ? cartCount : 0;
+  const visibleCartTotal = isAuthenticated ? cartTotal : 0;
+
+  const delivery =
+    visibleCartTotal >= FREE_DELIVERY_THRESHOLD ||
+    visibleCartTotal === 0
+      ? 0
+      : DELIVERY_FEE;
+
+  const grandTotal = visibleCartTotal + delivery;
+
+  const handleCheckout = () => {
+    if (!isAuthenticated || visibleCartItems.length === 0) {
+      return;
+    }
+
+    setIsCheckoutModalOpen(true);
+  };
+
+  const confirmCheckout = () => {
+    setIsCheckoutModalOpen(false);
+    navigate("/checkout");
+  };
 
   return (
-    <div>
+    <>
       <Navbar />
-      <main className="min-h-[58vh] px-[5%] pb-[65px] pt-[27px] sm:px-[6%] sm:pt-[42px] lg:px-[9%] lg:pb-24">
-        <div className="flex flex-col items-start gap-[15px] border-b border-line pb-[25px] sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="m-0 text-[10px] font-semibold uppercase leading-[1.6] tracking-[0.18em] text-[#74776c]">Your considered choices</p>
-            <h1 className="mt-2 font-display text-[46px] font-medium leading-[1.08] tracking-[-0.045em] sm:text-[clamp(42px,5vw,59px)]">Your bag<span className="font-sans text-sm font-normal tracking-normal text-[#898c82]"> ({itemCount})</span></h1>
-          </div>
-          <Link to="/products" className="inline-flex items-center gap-[9px] text-[10px] text-[#73766d] transition-colors hover:text-ink">
-            <ArrowLeft size={16} /> Continue shopping
+
+      <main className="min-h-screen bg-[#faf9f6] px-5 py-10 text-[#292b25] sm:px-8 lg:px-16">
+        <div className="mx-auto max-w-7xl">
+          <Link
+            to="/"
+            className="mb-8 inline-flex items-center gap-2 text-sm text-[#6a6d64] transition hover:text-[#292b25]"
+          >
+            <ArrowLeft size={16} />
+            Continue shopping
           </Link>
-        </div>
-        {cart.length === 0 ? (
-          <div className="flex min-h-[390px] flex-col items-center justify-center px-5 py-[45px] text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#deded5] text-[#6d7565]"><ShoppingBag size={25} strokeWidth={1.4} /></div>
-            <h2 className="mb-0 mt-5 font-display text-[29px] font-medium leading-[1.2] tracking-[-0.035em]">Your bag is taking a breather.</h2>
-            <p className="mb-[22px] mt-[9px] text-[11px] text-[#7a7d74]">Find something that makes your workday feel a little better.</p>
-            <Link to="/products" className="inline-flex min-h-12 items-center justify-center gap-[25px] rounded-sm bg-green px-5 text-[11px] font-semibold text-white transition-colors hover:bg-[#2f352b]">
-              Explore the collection <ArrowRight size={17} />
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 items-start gap-[25px] pt-5 md:grid-cols-[minmax(0,1fr)_290px] md:gap-[4%] md:pt-7 lg:grid-cols-[minmax(0,1fr)_330px] lg:gap-[8%]">
+
+          <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              {cart.map((product) => (
-                <article className="grid grid-cols-[88px_minmax(0,1fr)_auto] gap-3 border-b border-line py-[18px] first:pt-0 sm:grid-cols-[125px_minmax(0,1fr)_auto] sm:gap-5" key={product.id}>
-                  <Link to={`/products/${product.id}`} className="block h-[100px] overflow-hidden bg-cream sm:h-[126px]">
-                    <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
-                  </Link>
-                  <div className="flex flex-col items-start">
-                    <span className="m-0 text-[8px] font-semibold uppercase leading-[1.6] tracking-[0.18em] text-[#74776c]">{product.category}</span>
-                    <Link to={`/products/${product.id}`} className="mt-[7px] font-display text-base sm:text-[19px]">
-                      {product.name}
-                    </Link>
-                    <span className="mt-2 text-[11px] text-[#73766d]">{formatPrice(product.price)}</span>
-                    <div className="mt-auto flex h-[30px] items-center gap-3 border border-[#e1dfd7] px-[7px]" aria-label={`Quantity for ${product.name}`}>
-                      <button
-                        type="button"
-                        className="flex h-[26px] w-5 cursor-pointer items-center justify-center border-0 bg-transparent text-[#6a6d64]"
-                        aria-label={`Decrease ${product.name} quantity`}
-                        onClick={() => dispatch(updateQuantity({ id: product.id, quantity: product.quantity - 1 }))}
-                      >
-                        <Minus size={14} />
-                      </button>
-                      <span className="min-w-3 text-center text-[10px]">{product.quantity}</span>
-                      <button
-                        type="button"
-                        className="flex h-[26px] w-5 cursor-pointer items-center justify-center border-0 bg-transparent text-[#6a6d64]"
-                        aria-label={`Increase ${product.name} quantity`}
-                        onClick={() => dispatch(updateQuantity({ id: product.id, quantity: product.quantity + 1 }))}
-                      >
-                        <Plus size={14} />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-end justify-between py-[3px]">
-                    <strong className="text-[10px] font-medium sm:text-[11px]">{formatPrice(product.price * product.quantity)}</strong>
-                    <button
-                      type="button"
-                      className="inline-flex cursor-pointer items-center gap-[6px] border-0 bg-transparent text-[0px] text-[#8c8e86] hover:text-[#8f5149] sm:text-[9px]"
-                      onClick={() => dispatch(removeFromCart(product.id))}
-                      aria-label={`Remove ${product.name} from bag`}
-                    >
-                      <Trash2 size={16} className="h-[17px] w-[17px] sm:h-4 sm:w-4" /> Remove
-                    </button>
-                  </div>
-                </article>
-              ))}
+              <p className="mb-2 text-xs uppercase tracking-[0.25em] text-[#77796f]">
+                Your selection
+              </p>
+
+              <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
+                Shopping bag
+              </h1>
             </div>
-            <aside className="border border-line p-5 sm:p-[23px]">
-              <h2 className="mb-5 mt-0 font-display text-[23px] font-medium tracking-[-0.035em]">Order summary</h2>
-              <div className="my-[14px] flex justify-between gap-[10px] text-[10px] text-[#73766d]"><span>Subtotal</span><strong className="text-right text-[10px] font-medium text-[#3e423a]">{formatPrice(subtotal)}</strong></div>
-              <div className="my-[14px] flex justify-between gap-[10px] text-[10px] text-[#73766d]">
-                <span>Delivery</span>
-                <strong className="text-right text-[10px] font-medium text-[#3e423a]">
-                  {delivery === 0 ? "Complimentary" : formatPrice(delivery)}
-                </strong>
-              </div>
-              {subtotal < FREE_DELIVERY_THRESHOLD && subtotal > 0 && (
-                <p className="text-[9px] leading-[1.6] text-[#83867c]">
-                  Add {formatPrice(FREE_DELIVERY_THRESHOLD - subtotal)} more for free delivery.
-                </p>
-              )}
-              <div className="mt-5 flex justify-between gap-[10px] border-t border-line pt-[17px] text-xs text-ink">
-                <span>Total</span><strong className="text-right text-[13px] font-medium text-[#3e423a]">{formatPrice(subtotal + delivery)}</strong>
-              </div>
-              <Link to="/checkout" className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-[25px] rounded-sm bg-green px-5 text-[11px] font-semibold text-white transition-colors hover:bg-[#2f352b]">
-                Continue to checkout <ArrowRight size={17} />
-              </Link>
-              <p className="mb-0 mt-[13px] text-center text-[9px] leading-[1.6] text-[#83867c]">Taxes included. Payment is not collected in this demo.</p>
-            </aside>
+
+            <p className="text-sm text-[#77796f]">
+              {visibleCartCount}{" "}
+              {visibleCartCount === 1 ? "item" : "items"}
+            </p>
           </div>
-        )}
+
+          {visibleCartItems.length === 0 ? (
+            <div className="flex min-h-[400px] flex-col items-center justify-center border border-[#e8e6df] bg-white px-6 py-16 text-center">
+              <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#f3f2ed]">
+                <ShoppingBag
+                  size={28}
+                  strokeWidth={1.3}
+                  className="text-[#77796f]"
+                />
+              </div>
+
+              <h2 className="mb-3 text-xl font-medium">
+                Your bag is empty
+              </h2>
+
+              <p className="mb-7 max-w-sm text-sm leading-6 text-[#77796f]">
+                Find the pieces that make your workspace more
+                comfortable and productive.
+              </p>
+
+              <Link
+                to="/"
+                className="inline-flex items-center gap-3 bg-[#292b25] px-6 py-3 text-sm text-white transition hover:bg-[#44463e]"
+              >
+                Explore products
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_360px]">
+              <section className="border border-[#e8e6df] bg-white">
+                <div className="hidden grid-cols-[1fr_110px_100px] gap-4 border-b border-[#e8e6df] px-6 py-4 text-[10px] uppercase tracking-[0.16em] text-[#77796f] sm:grid">
+                  <span>Product</span>
+                  <span>Quantity</span>
+                  <span className="text-right">Subtotal</span>
+                </div>
+
+                {visibleCartItems.map((product) => {
+                  const stock = Number(product.stock);
+
+                  const isAtStockLimit =
+                    !Number.isInteger(stock) ||
+                    stock <= 0 ||
+                    product.quantity >= stock;
+
+                  return (
+                    <article
+                      key={product.id}
+                      className="grid grid-cols-1 gap-5 border-b border-[#e8e6df] p-5 last:border-b-0 sm:grid-cols-[1fr_110px_100px] sm:items-center sm:gap-4 sm:px-6 sm:py-6"
+                    >
+                      <div className="flex min-w-0 gap-4">
+                        <Link
+                          to={`/products/${product.id}`}
+                          className="flex h-24 w-24 shrink-0 items-center justify-center bg-[#f5f4f0] sm:h-28 sm:w-28"
+                        >
+                          <img
+                            src={product.image}
+                            alt={product.name}
+                            className="h-full w-full object-contain mix-blend-multiply"
+                          />
+                        </Link>
+
+                        <div className="flex min-w-0 flex-1 flex-col items-start">
+                          <Link
+                            to={`/products/${product.id}`}
+                            className="text-sm font-medium leading-5 transition hover:text-[#77796f]"
+                          >
+                            {product.name}
+                          </Link>
+
+                          {product.category && (
+                            <p className="mt-2 text-xs text-[#77796f]">
+                              {product.category}
+                            </p>
+                          )}
+
+                          <p className="mt-2 text-sm text-[#292b25]">
+                            {formatPrice(product.price)}
+                          </p>
+
+                          <p
+                            className={`mt-2 text-[11px] ${
+                              isAtStockLimit
+                                ? "text-orange-600"
+                                : "text-[#77796f]"
+                            }`}
+                          >
+                            {isAtStockLimit
+                              ? `Stock limit: ${product.stock} available`
+                              : `${product.stock - product.quantity} remaining`}
+                          </p>
+
+                          <button
+                            type="button"
+                            onClick={() => removeItem(product.id)}
+                            className="mt-auto flex items-center gap-1.5 pt-4 text-xs text-[#77796f] transition hover:text-red-600"
+                          >
+                            <Trash2 size={13} />
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:block">
+                        <span className="text-xs text-[#77796f] sm:hidden">
+                          Quantity
+                        </span>
+
+                        <div
+                          className="flex h-[30px] items-center gap-3 border border-[#e1dfd7] px-[7px]"
+                          aria-label={`Quantity for ${product.name}`}
+                        >
+                          <button
+                            type="button"
+                            className="flex h-[26px] w-5 items-center justify-center border-0 bg-transparent text-[#6a6d64] transition hover:text-[#292b25]"
+                            aria-label={`Decrease ${product.name} quantity`}
+                            onClick={() =>
+                              updateItemQuantity(
+                                product.id,
+                                product.quantity - 1
+                              )
+                            }
+                          >
+                            <Minus size={14} />
+                          </button>
+
+                          <span className="min-w-3 text-center text-[10px]">
+                            {product.quantity}
+                          </span>
+
+                          <button
+                            type="button"
+                            disabled={isAtStockLimit}
+                            className={`flex h-[26px] w-5 items-center justify-center border-0 bg-transparent transition ${
+                              isAtStockLimit
+                                ? "cursor-not-allowed text-gray-300"
+                                : "cursor-pointer text-[#6a6d64] hover:text-[#292b25]"
+                            }`}
+                            aria-label={`Increase ${product.name} quantity`}
+                            onClick={() => {
+                              if (isAtStockLimit) return;
+
+                              updateItemQuantity(
+                                product.id,
+                                product.quantity + 1
+                              );
+                            }}
+                          >
+                            <Plus size={14} />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end">
+                        <span className="text-xs text-[#77796f] sm:hidden">
+                          Subtotal
+                        </span>
+
+                        <p className="text-sm font-medium">
+                          {formatPrice(
+                            product.price * product.quantity
+                          )}
+                        </p>
+                      </div>
+                    </article>
+                  );
+                })}
+              </section>
+
+              <aside className="border border-[#e8e6df] bg-white p-6 sm:p-7">
+                <h2 className="mb-6 text-lg font-medium">
+                  Order summary
+                </h2>
+
+                <div className="space-y-4 border-b border-[#e8e6df] pb-5 text-sm">
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-[#77796f]">
+                      Subtotal ({visibleCartCount}{" "}
+                      {visibleCartCount === 1 ? "item" : "items"})
+                    </span>
+
+                    <span className="font-medium">
+                      {formatPrice(visibleCartTotal)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-[#77796f]">
+                      Delivery
+                    </span>
+
+                    <span className="font-medium">
+                      {delivery === 0
+                        ? "Free"
+                        : formatPrice(delivery)}
+                    </span>
+                  </div>
+
+                  {visibleCartTotal > 0 &&
+                    visibleCartTotal < FREE_DELIVERY_THRESHOLD && (
+                      <p className="text-xs leading-5 text-[#77796f]">
+                        Add{" "}
+                        {formatPrice(
+                          FREE_DELIVERY_THRESHOLD - visibleCartTotal
+                        )}{" "}
+                        more to get free delivery.
+                      </p>
+                    )}
+                </div>
+
+                <div className="flex items-center justify-between gap-4 py-5">
+                  <span className="text-sm font-medium">
+                    Total
+                  </span>
+
+                  <span className="text-lg font-semibold">
+                    {formatPrice(grandTotal)}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCheckout}
+                  disabled={
+                    !isAuthenticated ||
+                    visibleCartItems.length === 0
+                  }
+                  className="flex w-full items-center justify-center gap-3 bg-[#292b25] px-5 py-4 text-sm text-white transition hover:bg-[#44463e] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Proceed to checkout
+                  <ArrowRight size={16} />
+                </button>
+
+                {!isAuthenticated && (
+                  <p className="mt-3 text-center text-xs text-[#77796f]">
+                    Please sign in to continue to checkout.
+                  </p>
+                )}
+
+                <p className="mt-4 text-center text-[11px] leading-5 text-[#77796f]">
+                  Secure checkout. Thoughtfully designed for your workspace.
+                </p>
+
+                <Link
+                  to="/"
+                  className="mt-6 flex items-center justify-center gap-2 text-xs text-[#77796f] transition hover:text-[#292b25]"
+                >
+                  <ArrowLeft size={14} />
+                  Continue shopping
+                </Link>
+              </aside>
+            </div>
+          )}
+        </div>
       </main>
+
       <Footer />
-    </div>
+
+      <CheckoutModal
+        isOpen={isCheckoutModalOpen}
+        onClose={() => setIsCheckoutModalOpen(false)}
+        onConfirm={confirmCheckout}
+        itemCount={visibleCartCount}
+        total={formatPrice(grandTotal)}
+      />
+    </>
   );
 }
 
