@@ -24,8 +24,7 @@ function Navbar() {
   const wishlistCount = useSelector((state) => state.wishlist.items.length);
   const closeMenu = () => setMenuOpen(false);
   const location = useLocation();
-  const isShopAllActive =
-    location.pathname === "/products" && !location.search;
+  const isShopAllActive =location.pathname === "/products" && !location.search;
 
   const isChairsActive =
     location.pathname === "/products" &&

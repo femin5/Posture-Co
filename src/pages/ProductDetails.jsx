@@ -1,22 +1,18 @@
 
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useState } from "react";
-import {
-  Link,
-  useNavigate,
-  useParams,
-} from "react-router-dom";
+import {Link,useNavigate,useParams} from "react-router-dom";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import { useProducts } from "../hooks/useProduct";
 import useCart from "../hooks/useCart";
 import { formatPrice } from "../utils/formatPrice";
+import ProductReviews from "../components/ProductReviews";
 
 function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addItem } = useCart();
-
   const [quantity, setQuantity] = useState(1);
 
   const {
@@ -28,7 +24,9 @@ function ProductDetails() {
   const product = products.find(
     (item) => String(item.id) === id
   );
-
+  const featuredProducts = products
+  .filter((item) => String(item.id) !== String(product?.id))
+  .slice(0, 4);
   const stock = Number(product?.stock);
 
   const isOutOfStock =
@@ -255,6 +253,66 @@ function ProductDetails() {
             </div>
           </div>
         </div>
+          
+<ProductReviews productId={product.id} />
+{featuredProducts.length > 0 && (
+  <section className="mt-20 border-t border-line pt-12 sm:mt-24 sm:pt-16">
+    <div className="mb-8 flex items-end justify-between gap-4">
+      <div>
+        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#74776c]">
+          Discover more
+        </p>
+
+        <h2 className="m-0 font-display text-[32px] font-medium leading-tight tracking-[-0.04em] sm:text-[40px]">
+          Featured products
+        </h2>
+      </div>
+
+      <Link
+        to="/products"
+        className="inline-flex shrink-0 items-center gap-2 text-[10px] font-semibold text-[#6e7168] transition-colors hover:text-black"
+      >
+        View all <ArrowRight size={15} />
+      </Link>
+    </div>
+
+    <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4">
+      {featuredProducts.map((item) => (
+        <Link
+          key={item.id}
+          to={`/products/${item.id}`}
+          className="group min-w-0"
+        >
+          <div className="aspect-[4/5] overflow-hidden bg-cream">
+            <img
+              src={item.image}
+              alt={item.name}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+            />
+          </div>
+
+          <div className="mt-4 flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="mb-1 text-[10px] uppercase tracking-[0.12em] text-[#74776c]">
+                {item.category}
+              </p>
+
+              <h3 className="m-0 text-sm font-medium text-ink transition-colors group-hover:text-[#65705b]">
+                {item.name}
+              </h3>
+            </div>
+
+            <span className="shrink-0 text-xs text-ink">
+              {formatPrice(item.price)}
+            </span>
+          </div>
+        </Link>
+      ))}
+    </div>
+  </section>
+)}
+
       </main>
 
       <Footer />

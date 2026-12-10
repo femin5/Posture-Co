@@ -5,10 +5,11 @@
       "name": "ErgoFlex Chair",
       "category": "Chairs",
       "price": 18999,
-      "stock": 25,
+      "stock": 15,
       "description": "A supportive everyday chair with breathable mesh, adjustable lumbar support, and a considered silhouette.",
       "image": "/images/products/ErgonomicChair.png",
-      "badge": "Bestseller"
+      "badge": "Bestseller",
+      "active": true
     },
     {
       "id": "2",
@@ -25,9 +26,11 @@
       "name": "Focus Pod",
       "category": "Work Pods",
       "price": 110000,
-      "stock": 0,
+      "stock": 5,
       "description": "A tidy home for the small essentials that help you stay focused throughout the day.",
-      "image": "/images/products/focuspod.png"
+      "image": "/images/products/focuspod.png",
+      "active": true,
+      "badge": ""
     },
     {
       "id": "4",
@@ -83,7 +86,8 @@
       "price": 1999,
       "stock": 20,
       "description": "A supportive lumbar cushion designed to add comfort to your everyday seating.",
-      "image": "/images/products/LumbarCushion.png"
+      "image": "/images/products/LumbarCushion.png",
+      "active": true
     },
     {
       "id": "10",
@@ -131,21 +135,24 @@
       "id": "jFRKPtTxjg4",
       "address": "calicut",
       "city": "kozhikode",
-      "postalCode": "673508"
+      "postalCode": "673508",
+      "isBlocked": false
     },
     {
       "fullName": "sreelesh",
       "email": "sreelesh@gmail.com",
       "password": "sreelesh",
       "createdAt": "2026-11-30T11:51:09.109Z",
-      "id": "JZLmt0xfN5U"
+      "id": "JZLmt0xfN5U",
+      "isBlocked": false
     },
     {
       "fullName": "aslam",
       "email": "aslam@gmail.com",
       "password": "aslam1234",
       "createdAt": "2026-11-30T12:24:51.115Z",
-      "id": "Ukeo6f1uS68"
+      "id": "Ukeo6f1uS68",
+      "isBlocked": false
     }
   ],
   "orders": [
@@ -573,6 +580,414 @@
       "status": "Placed",
       "createdAt": "2026-12-01T12:38:29.492Z",
       "id": "nIiF_cUHqL8"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 2
+        }
+      ],
+      "subtotal": 37998,
+      "delivery": 0,
+      "total": 37998,
+      "status": "Placed",
+      "createdAt": "2026-12-02T06:04:25.761Z",
+      "id": "LzCLQRcSgn0"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 3
+        }
+      ],
+      "subtotal": 56997,
+      "delivery": 0,
+      "total": 56997,
+      "status": "Placed",
+      "createdAt": "2026-12-02T07:22:21.232Z",
+      "id": "Rdt2VFphaR0"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "2",
+          "name": "MoveDesk Pro",
+          "image": "/images/products/desk.png",
+          "price": 32999,
+          "quantity": 5
+        }
+      ],
+      "subtotal": 164995,
+      "delivery": 0,
+      "total": 164995,
+      "status": "CANCELLED",
+      "createdAt": "2026-12-02T07:23:27.490Z",
+      "id": "4vhQQ5wCSac"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "",
+        "city": "",
+        "postalCode": ""
+      },
+      "items": [
+        {
+          "productId": "2",
+          "name": "MoveDesk Pro",
+          "image": "/images/products/desk.png",
+          "price": 32999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 32999,
+      "delivery": 0,
+      "total": 32999,
+      "status": "Placed",
+      "createdAt": "2026-12-02T09:34:22.223Z",
+      "id": "hdA-mFMl8f8"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "",
+        "city": "",
+        "postalCode": ""
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 18999,
+      "delivery": 0,
+      "total": 18999,
+      "status": "Placed",
+      "createdAt": "2026-12-02T09:34:40.941Z",
+      "id": "HDkP6NExcxo"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "",
+        "fullName": "",
+        "address": "",
+        "city": "",
+        "postalCode": ""
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 18999,
+      "delivery": 0,
+      "total": 18999,
+      "status": "Placed",
+      "createdAt": "2026-12-02T09:35:16.182Z",
+      "id": "xV_CUU1s4II"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "",
+        "fullName": "",
+        "address": "",
+        "city": "",
+        "postalCode": ""
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 18999,
+      "delivery": 0,
+      "total": 18999,
+      "status": "Cancelled",
+      "createdAt": "2026-12-02T09:37:28.868Z",
+      "id": "zR2FjS1rQ2c",
+      "updatedAt": "2026-12-09T01:50:09.857Z"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 18999,
+      "delivery": 0,
+      "total": 18999,
+      "status": "Shipped",
+      "createdAt": "2026-12-03T08:53:33.313Z",
+      "id": "R12JL8gr6VU",
+      "updatedAt": "2026-12-07T04:15:33.469Z"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 18999,
+      "delivery": 0,
+      "total": 18999,
+      "status": "Returned",
+      "createdAt": "2026-12-03T10:25:52.305Z",
+      "id": "3CC7WbIWBe8",
+      "updatedAt": "2026-12-03T10:26:39.782Z"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 18999,
+      "delivery": 0,
+      "total": 18999,
+      "status": "CANCELLED",
+      "createdAt": "2026-12-07T05:41:48.355Z",
+      "id": "xJIQU-3HkQ8"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 18999,
+      "delivery": 0,
+      "total": 18999,
+      "status": "Return Requested",
+      "createdAt": "2026-12-07T05:42:55.427Z",
+      "id": "0fvsR71LOXA",
+      "updatedAt": "2026-12-07T05:51:06.710Z",
+      "shippedAt": "2026-12-07T05:50:55.019Z",
+      "returnRequestedAt": "2026-12-10T04:42:30.106Z"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 18999,
+      "delivery": 0,
+      "total": 18999,
+      "status": "Refunded",
+      "createdAt": "2026-12-10T04:48:11.146Z",
+      "id": "VIwLNf5E40M",
+      "updatedAt": "2026-12-10T05:34:33.503Z",
+      "shippedAt": "2026-12-10T04:48:55.891Z",
+      "returnRequestedAt": "2026-12-10T04:49:17.816Z"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "2",
+          "name": "MoveDesk Pro",
+          "image": "/images/products/desk.png",
+          "price": 32999,
+          "quantity": 1
+        },
+        {
+          "productId": "3",
+          "name": "Focus Pod",
+          "image": "/images/products/focuspod.png",
+          "price": 110000,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 142999,
+      "delivery": 0,
+      "total": 142999,
+      "status": "CANCELLED",
+      "createdAt": "2026-12-10T04:52:58.060Z",
+      "id": "xK11aUHZMlU"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "ErgoFlex Chair",
+          "image": "/images/products/ErgonomicChair.png",
+          "price": 18999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 18999,
+      "delivery": 0,
+      "total": 18999,
+      "status": "Refunded",
+      "createdAt": "2026-12-10T05:41:27.424Z",
+      "id": "gBg5KnrhNk8",
+      "updatedAt": "2026-12-10T05:43:31.529Z",
+      "shippedAt": "2026-12-10T05:42:05.521Z",
+      "returnRequestedAt": "2026-12-10T05:42:50.667Z"
+    },
+    {
+      "userId": "jFRKPtTxjg4",
+      "customer": {
+        "email": "muhammedfemin5@gmail.com",
+        "fullName": "muhammed femin",
+        "address": "calicut",
+        "city": "kozhikode",
+        "postalCode": "673508"
+      },
+      "items": [
+        {
+          "productId": "2",
+          "name": "MoveDesk Pro",
+          "image": "/images/products/desk.png",
+          "price": 32999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 32999,
+      "delivery": 0,
+      "total": 32999,
+      "status": "Refunded",
+      "createdAt": "2026-12-10T05:43:56.590Z",
+      "id": "r9VSlYd5c2M",
+      "updatedAt": "2026-12-10T05:45:26.211Z",
+      "shippedAt": "2026-12-10T05:44:14.648Z",
+      "returnRequestedAt": "2026-12-10T05:45:03.953Z"
+    }
+  ],
+  "reviews": [
+    {
+      "productId": "1",
+      "userId": "jFRKPtTxjg4",
+      "username": "muhammed femin",
+      "rating": 4,
+      "comment": "Good product for this price range",
+      "createdAt": "2026-12-08T04:09:27.078Z",
+      "id": "2qjhutb7RZI"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

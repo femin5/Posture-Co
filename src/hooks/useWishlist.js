@@ -1,11 +1,7 @@
 
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import {
-  toggleWishlist,
-  removeFromWishlist,
-  clearWishlist,
-} from "../app/features/wishlistSlice";
+import { toggleWishlist,removeFromWishlist,clearWishlist,} from "../app/features/wishlistSlice";
 
 function useWishlist() {
   const dispatch = useDispatch();

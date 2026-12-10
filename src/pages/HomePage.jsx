@@ -31,7 +31,7 @@ function HomePage() {
 
           <div className="relative z-10 flex min-h-[480px] items-center px-[7%] sm:min-h-[560px] lg:min-h-[620px]">
             <div className="max-w-sm">
-              <p className="text-[14px] font-semibold uppercase tracking-[0.18em] text-white">
+              <p className="text-[17px] font-bold uppercase tracking-[0.18em] text-white">
                 Make space for your best work
               </p>
 

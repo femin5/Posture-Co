@@ -6,6 +6,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { clearCart } from "../app/features/cartSlice";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
+import { checkoutSchema } from "../schemas/checkoutSchema";
 import apiClient from "../services/apiClient";
 import useForm from "../hooks/useForm";
 import { formatPrice } from "../utils/formatPrice";
@@ -174,48 +175,51 @@ function Checkout() {
     }
   }
 
-  const { form, handleChange, handleSubmit } = useForm(
-    {
-      email: user?.email || "",
-      firstName,
-      lastName,
-      address: "",
-      city: "",
-      postalCode: "",
-    },
-    submitOrder
-  );
+  
+  const { form, errors, handleChange, handleSubmit } = useForm(
+  {
+    email: user?.email || "",
+    firstName,
+    lastName,
+    address: "",
+    city: "",
+    postalCode: "",
+  },
+  submitOrder,
+  checkoutSchema
+);
 
   function useSavedAddress() {
-    if (!user?.address) {
-      setAddressMessage("No saved delivery address was found.");
-      return;
-    }
-
-    handleChange({
-      target: {
-        name: "address",
-        value: user.address || "",
-      },
-    });
-
-    handleChange({
-      target: {
-        name: "city",
-        value: user.city || "",
-      },
-    });
-
-    handleChange({
-      target: {
-        name: "postalCode",
-        value: user.postalCode || "",
-      },
-    });
-
-    setAddressMessage("Your saved delivery address has been filled in.");
-    setError("");
+  if (!user?.address) {
+    setAddressMessage("No saved delivery address was found.");
+    return;
   }
+
+
+  handleChange({
+    target: {
+      name: "address",
+      value: user.address,
+    },
+  });
+
+  handleChange({
+    target: {
+      name: "city",
+      value: user.city || "",
+    },
+  });
+
+  handleChange({
+    target: {
+      name: "postalCode",
+      value: String(user.postalCode || ""),
+    },
+  });
+
+  setAddressMessage("Your saved delivery address has been filled in.");
+  setError("");
+}
 
   if (checkoutItems.length === 0 && !orderPlaced) {
     return <Navigate to="/cart" replace />;
@@ -289,7 +293,11 @@ function Checkout() {
             </div>
 
             <div className="grid grid-cols-1 items-start gap-[25px] md:grid-cols-[minmax(0,1fr)_340px] md:gap-[9%]">
-              <form className="grid gap-4" onSubmit={handleSubmit}>
+              <form
+                  className="grid gap-4"
+                  onSubmit={handleSubmit}
+                  noValidate
+              >
                 <h2 className="mb-0 mt-[7px] font-display text-[23px] font-medium tracking-[-0.035em]">
                   Contact information
                 </h2>
@@ -303,8 +311,13 @@ function Checkout() {
                     value={form.email}
                     onChange={handleChange}
                     autoComplete="email"
-                    required
+        
                   />
+                  {errors.email && (
+                    <span className="text-xs text-red-600" role="alert">
+                      {errors.email}
+                    </span>
+                  )}
                 </label>
 
                 <h2 className="mb-0 mt-[7px] font-display text-[23px] font-medium tracking-[-0.035em]">
@@ -372,8 +385,13 @@ function Checkout() {
                       value={form.firstName}
                       onChange={handleChange}
                       autoComplete="given-name"
-                      required
+                      
                     />
+                    {errors.firstName && (
+                      <span className="text-xs text-red-600" role="alert">
+                        {errors.firstName}
+                      </span>
+                    )}
                   </label>
 
                   <label className="grid gap-[7px] text-[10px] text-[#666a60]">
@@ -385,8 +403,13 @@ function Checkout() {
                       value={form.lastName}
                       onChange={handleChange}
                       autoComplete="family-name"
-                      required
+                      
                     />
+                    {errors.lastName && (
+                      <span className="text-xs text-red-600" role="alert">
+                        {errors.lastName}
+                      </span>
+                    )}
                   </label>
                 </div>
 
@@ -400,8 +423,13 @@ function Checkout() {
                     onChange={handleChange}
                     autoComplete="street-address"
                     placeholder="House number, street, area"
-                    required
+                  
                   />
+                  {errors.address && (
+                    <span className="text-xs text-red-600" role="alert">
+                      {errors.address}
+                    </span>
+                  )}
                 </label>
 
                 <div className="grid grid-cols-2 gap-[14px]">
@@ -414,8 +442,13 @@ function Checkout() {
                       value={form.city}
                       onChange={handleChange}
                       autoComplete="address-level2"
-                      required
+                    
                     />
+                    {errors.city && (
+                      <span className="text-xs text-red-600" role="alert">
+                        {errors.city}
+                      </span>
+                    )}
                   </label>
 
                   <label className="grid gap-[7px] text-[10px] text-[#666a60]">
@@ -431,8 +464,13 @@ function Checkout() {
                       pattern="[0-9]{6}"
                       maxLength={6}
                       title="Enter a valid 6-digit PIN code"
-                      required
+                    
                     />
+                    {errors.postalCode && (
+                      <span className="text-xs text-red-600" role="alert">
+                        {errors.postalCode}
+                      </span>
+                    )}
                   </label>
                 </div>
 

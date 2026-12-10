@@ -1,30 +1,47 @@
+
 import { Search } from "lucide-react";
-import { useMemo, useState } from "react";
-import { useProducts } from "../hooks/useProduct";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+
+import { useProducts } from "../hooks/useProduct";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import ProductGrid from "../components/ProductGrid";
+import Pagination from "../components/Pagination";
 
-const categories = ["All", "Chairs", "Desks", "Work Pods", "Accessories"];
+const categories = [
+  "All",
+  "Chairs",
+  "Desks",
+  "Work Pods",
+  "Accessories",
+];
 
 function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
+
   const [search, setSearch] = useState("");
   const [sortOrder, setSortOrder] = useState("default");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const productsPerPage = 8;
 
   const {
     data: products = [],
     isLoading,
     isError,
   } = useProducts();
+
   const requestedCategory = searchParams.get("category");
 
   const activeCategory = categories.includes(requestedCategory)
     ? requestedCategory
     : "All";
+
+  // Filter products by category and search
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
+
     return products.filter((product) => {
       const matchesCategory =
         activeCategory === "All" ||
@@ -41,14 +58,8 @@ function Products() {
       return matchesCategory && matchesSearch;
     });
   }, [products, activeCategory, search]);
-  function chooseCategory(category) {
-    if (category === "All") {
-      setSearchParams({});
-    } else {
-      setSearchParams({ category });
-    }
-  }
 
+  // Sort filtered products
   const sortedProducts = useMemo(() => {
     const result = [...filteredProducts];
 
@@ -61,6 +72,42 @@ function Products() {
     return result;
   }, [filteredProducts, sortOrder]);
 
+  // Calculate pagination from filtered and sorted products
+  const totalPages = Math.ceil(
+    sortedProducts.length / productsPerPage
+  );
+
+  const startIndex = (currentPage - 1) * productsPerPage;
+
+  const currentProducts = sortedProducts.slice(
+    startIndex,
+    startIndex + productsPerPage
+  );
+
+  // Reset pagination when filters or sorting change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeCategory, search, sortOrder]);
+
+  function chooseCategory(category) {
+    if (category === "All") {
+      setSearchParams({});
+    } else {
+      setSearchParams({ category });
+    }
+  }
+
+  function handlePageChange(page) {
+    if (page < 1 || page > totalPages) return;
+
+    setCurrentPage(page);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }
+
   return (
     <div>
       <Navbar />
@@ -70,8 +117,8 @@ function Products() {
           className="px-[5%] pb-[65px] pt-6 sm:px-[9%] sm:pb-[95px] sm:pt-[39px]"
           aria-label="Product collection"
         >
+          {/* Filters, search and sorting */}
           <div className="flex flex-col-reverse items-stretch gap-[15px] border-b border-line pb-[18px] sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-      
             <div
               className="flex flex-wrap gap-0.5 sm:gap-[7px]"
               aria-label="Filter by category"
@@ -124,6 +171,7 @@ function Products() {
             </div>
           </div>
 
+          {/* Products */}
           {isLoading ? (
             <p className="py-10 text-center text-sm text-gray-500">
               Loading products...
@@ -145,7 +193,15 @@ function Products() {
               </div>
 
               {sortedProducts.length > 0 ? (
-                <ProductGrid products={sortedProducts} />
+                <>
+                  <ProductGrid products={currentProducts} />
+
+                  <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={handlePageChange}
+                  />
+                </>
               ) : (
                 <p className="py-10 text-center text-sm text-gray-500">
                   No products found. Try another search or category.

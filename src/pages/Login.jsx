@@ -1,10 +1,10 @@
-
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import logo from "../assets/images/Logo.png";
+import { loginSchema } from "../schemas/loginSchema";
 import { setUser } from "../app/features/authSlice";
 import { getUserByEmail } from "../services/authApi";
 import useAuthForm from "../hooks/useAuthForm";
@@ -25,49 +25,57 @@ function Login() {
     showError,
   } = useAuthForm();
 
-  async function handleFormSubmit(formData) {
-    clearMessage();
 
-    const email = formData.email.trim().toLowerCase();
-    const password = formData.password;
 
-    setIsLoading(true);
+async function handleFormSubmit(formData) {
+  clearMessage();
 
-    try {
-      const users = await getUserByEmail(email);
+  const email = formData.email.toLowerCase().trim();
+  const password = formData.password;
 
-      if (users.length === 0) {
-        showError("No account found with this email address.");
-        return;
-      }
+  setIsLoading(true);
 
-     const user = users[0];
+  try {
+    const users = await getUserByEmail(email);
 
-      if (user.password !== password) {
-        showError("Incorrect password. Please try again.");
-        return;
-      }
-
-      const safeUser = { ...user };
-      delete safeUser.password;
-
-      dispatch(setUser(safeUser));
-      navigate("/");
-    } catch (error) {
-      console.error("Login failed:", error);
-      showError("Unable to sign in. Please try again.");
-    } finally {
-      setIsLoading(false);
+    if (users.length === 0) {
+      showError("No account found with this email address.");
+      return;
     }
-  }
 
-  const { form, handleChange, handleSubmit } = useForm(
-    {
-      email: "",
-      password: "",
-    },
-    handleFormSubmit
-  );
+    const user = users[0];
+
+    if (user.isBlocked === true) {
+      showError("Your account has been blocked. Please contact support.");
+      return;
+    }
+
+    if (user.password !== password) {
+      showError("Incorrect password. Please try again.");
+      return;
+    }
+
+    const { password: _, ...safeUser } = user;
+
+    dispatch(setUser(safeUser));
+    navigate("/");
+  } catch (error) {
+    console.error("Login failed:", error);
+    showError("Unable to sign in. Please try again.");
+  } finally {
+    setIsLoading(false);
+  }
+}
+
+
+  const { form, errors, handleChange, handleSubmit } = useForm(
+  {
+    email: "",
+    password: "",
+  },
+  handleFormSubmit,
+  loginSchema
+);
 
   return (
     <div>
@@ -95,7 +103,11 @@ function Login() {
             Your favourite pieces are just around the corner.
           </p>
 
-          <form className="mt-8 grid gap-5" onSubmit={handleSubmit}>
+          <form
+              className="mt-8 grid gap-5"
+              onSubmit={handleSubmit}
+              noValidate
+            >
             <label className="grid gap-2 text-[11px] font-medium text-[#55594f]">
               Email address
               <input
@@ -105,13 +117,23 @@ function Login() {
                 onChange={handleChange}
                 autoComplete="email"
                 placeholder="you@example.com"
-                required
-                className="h-12 w-full border border-[#deddd5] bg-transparent px-3 text-sm text-ink outline-none transition-colors placeholder:text-[#a2a39b] focus:border-[#737b69]"
+                aria-invalid={Boolean(errors.email)}
+                className={`h-12 w-full border ${
+                  errors.email ? "border-red-500" : "border-[#deddd5]"
+                } bg-transparent px-3 text-sm text-ink outline-none transition-colors placeholder:text-[#a2a39b] focus:border-[#737b69]`}
               />
+
+              {errors.email && (
+                <span className="text-xs font-normal text-red-600" role="alert">
+                  {errors.email}
+                </span>
+              )}
             </label>
 
+            
             <label className="grid gap-2 text-[11px] font-medium text-[#55594f]">
               Password
+
               <span className="relative block">
                 <input
                   type={showPassword ? "text" : "password"}
@@ -120,28 +142,38 @@ function Login() {
                   onChange={handleChange}
                   autoComplete="current-password"
                   placeholder="Enter your password"
-                  required
-                  className="h-12 w-full border border-[#deddd5] bg-transparent px-3 pr-12 text-sm text-ink outline-none transition-colors placeholder:text-[#a2a39b] focus:border-[#737b69]"
+                  aria-invalid={Boolean(errors.password)}
+                  aria-describedby={
+                    errors.password ? "password-error" : undefined
+                  }
+                  className={`h-12 w-full border ${
+                    errors.password
+                      ? "border-red-500"
+                      : "border-[#deddd5]"
+                  } bg-transparent px-3 pr-12 text-sm text-ink outline-none transition-colors placeholder:text-[#a2a39b] focus:border-[#737b69]`}
                 />
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowPassword((visible) => !visible)
-                  }
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#7c8076] hover:text-ink"
                 >
-                  {showPassword ? (
-                    <EyeOff size={17} />
-                  ) : (
-                    <Eye size={17} />
-                  )}
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </span>
+
+              {errors.password && (
+                <span
+                  id="password-error"
+                  className="text-xs font-normal text-red-600"
+                  role="alert"
+                >
+                  {errors.password}
+                </span>
+              )}
             </label>
+
 
             <button
               type="submit"

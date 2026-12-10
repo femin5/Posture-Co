@@ -2,11 +2,15 @@
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
+
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import logo from "../assets/images/Logo.png";
+
+import { registerSchema } from "../schemas/registerSchema";
 import { setUser } from "../app/features/authSlice";
-import { getUserByEmail, registerUser} from "../services/authApi";
+import { getUserByEmail, registerUser } from "../services/authApi";
+
 import useAuthForm from "../hooks/useAuthForm";
 import useForm from "../hooks/useForm";
 
@@ -28,26 +32,15 @@ function Register() {
   async function handleFormSubmit(formData) {
     clearMessage();
 
-    const fullName = formData.fullName.trim();
-    const email = formData.email.trim().toLowerCase();
+    // Data has already been validated by Zod.
+    const fullName = formData.fullName;
+    const email = formData.email.toLowerCase();
     const password = formData.password;
-    const confirmPassword = formData.confirmPassword;
-
-    if (password.length < 8) {
-      showError("Password must contain at least 8 characters.");
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      showError(
-        "Those passwords don't match. Please check and try again."
-      );
-      return;
-    }
 
     setIsLoading(true);
 
     try {
+      // Check whether this email is already registered.
       const existingUsers = await getUserByEmail(email);
 
       if (existingUsers.length > 0) {
@@ -55,6 +48,7 @@ function Register() {
         return;
       }
 
+      // Create the account.
       const newUser = await registerUser({
         fullName,
         email,
@@ -62,8 +56,8 @@ function Register() {
         createdAt: new Date().toISOString(),
       });
 
-      const safeUser = { ...newUser };
-      delete safeUser.password;
+      // Do not store the password in Redux.
+      const { password: _, ...safeUser } = newUser;
 
       dispatch(setUser(safeUser));
       navigate("/");
@@ -75,14 +69,15 @@ function Register() {
     }
   }
 
-  const { form, handleChange, handleSubmit } = useForm(
+  const { form, errors, handleChange, handleSubmit } = useForm(
     {
       fullName: "",
       email: "",
       password: "",
       confirmPassword: "",
     },
-    handleFormSubmit
+    handleFormSubmit,
+    registerSchema
   );
 
   return (
@@ -111,9 +106,15 @@ function Register() {
             A more comfortable workday starts here.
           </p>
 
-          <form className="mt-7 grid gap-4" onSubmit={handleSubmit}>
+          <form
+            className="mt-7 grid gap-4"
+            onSubmit={handleSubmit}
+            noValidate
+          >
+            {/* Full name */}
             <label className="grid gap-2 text-[11px] font-medium text-[#55594f]">
               Full name
+
               <input
                 type="text"
                 name="fullName"
@@ -121,13 +122,32 @@ function Register() {
                 onChange={handleChange}
                 autoComplete="name"
                 placeholder="Your name"
-                required
-                className="h-12 w-full border border-[#deddd5] bg-transparent px-3 text-sm text-ink outline-none transition-colors placeholder:text-[#a2a39b] focus:border-[#737b69]"
+                aria-invalid={Boolean(errors.fullName)}
+                aria-describedby={
+                  errors.fullName ? "fullName-error" : undefined
+                }
+                className={`h-12 w-full border ${
+                  errors.fullName
+                    ? "border-red-500"
+                    : "border-[#deddd5]"
+                } bg-transparent px-3 text-sm text-ink outline-none transition-colors placeholder:text-[#a2a39b] focus:border-[#737b69]`}
               />
+
+              {errors.fullName && (
+                <span
+                  id="fullName-error"
+                  className="text-xs font-normal text-red-600"
+                  role="alert"
+                >
+                  {errors.fullName}
+                </span>
+              )}
             </label>
 
+            {/* Email */}
             <label className="grid gap-2 text-[11px] font-medium text-[#55594f]">
               Email address
+
               <input
                 type="email"
                 name="email"
@@ -135,13 +155,32 @@ function Register() {
                 onChange={handleChange}
                 autoComplete="email"
                 placeholder="you@example.com"
-                required
-                className="h-12 w-full border border-[#deddd5] bg-transparent px-3 text-sm text-ink outline-none transition-colors placeholder:text-[#a2a39b] focus:border-[#737b69]"
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={
+                  errors.email ? "email-error" : undefined
+                }
+                className={`h-12 w-full border ${
+                  errors.email
+                    ? "border-red-500"
+                    : "border-[#deddd5]"
+                } bg-transparent px-3 text-sm text-ink outline-none transition-colors placeholder:text-[#a2a39b] focus:border-[#737b69]`}
               />
+
+              {errors.email && (
+                <span
+                  id="email-error"
+                  className="text-xs font-normal text-red-600"
+                  role="alert"
+                >
+                  {errors.email}
+                </span>
+              )}
             </label>
 
+            {/* Password */}
             <label className="grid gap-2 text-[11px] font-medium text-[#55594f]">
               Password
+
               <span className="relative block">
                 <input
                   type={showPassword ? "text" : "password"}
@@ -149,10 +188,16 @@ function Register() {
                   value={form.password}
                   onChange={handleChange}
                   autoComplete="new-password"
-                  minLength={8}
                   placeholder="At least 8 characters"
-                  required
-                  className="h-12 w-full border border-[#deddd5] bg-transparent px-3 pr-12 text-sm text-ink outline-none transition-colors placeholder:text-[#a2a39b] focus:border-[#737b69]"
+                  aria-invalid={Boolean(errors.password)}
+                  aria-describedby={
+                    errors.password ? "password-error" : undefined
+                  }
+                  className={`h-12 w-full border ${
+                    errors.password
+                      ? "border-red-500"
+                      : "border-[#deddd5]"
+                  } bg-transparent px-3 pr-12 text-sm text-ink outline-none transition-colors placeholder:text-[#a2a39b] focus:border-[#737b69]`}
                 />
 
                 <button
@@ -172,10 +217,22 @@ function Register() {
                   )}
                 </button>
               </span>
+
+              {errors.password && (
+                <span
+                  id="password-error"
+                  className="text-xs font-normal text-red-600"
+                  role="alert"
+                >
+                  {errors.password}
+                </span>
+              )}
             </label>
 
+            {/* Confirm password */}
             <label className="grid gap-2 text-[11px] font-medium text-[#55594f]">
               Confirm password
+
               <input
                 type={showPassword ? "text" : "password"}
                 name="confirmPassword"
@@ -183,21 +240,42 @@ function Register() {
                 onChange={handleChange}
                 autoComplete="new-password"
                 placeholder="Enter your password again"
-                required
-                className="h-12 w-full border border-[#deddd5] bg-transparent px-3 text-sm text-ink outline-none transition-colors placeholder:text-[#a2a39b] focus:border-[#737b69]"
+                aria-invalid={Boolean(errors.confirmPassword)}
+                aria-describedby={
+                  errors.confirmPassword
+                    ? "confirmPassword-error"
+                    : undefined
+                }
+                className={`h-12 w-full border ${
+                  errors.confirmPassword
+                    ? "border-red-500"
+                    : "border-[#deddd5]"
+                } bg-transparent px-3 text-sm text-ink outline-none transition-colors placeholder:text-[#a2a39b] focus:border-[#737b69]`}
               />
+
+              {errors.confirmPassword && (
+                <span
+                  id="confirmPassword-error"
+                  className="text-xs font-normal text-red-600"
+                  role="alert"
+                >
+                  {errors.confirmPassword}
+                </span>
+              )}
             </label>
 
+            {/* Submit */}
             <button
               type="submit"
               disabled={isLoading}
-              className="mt-1 inline-flex h-12 w-full items-center justify-center gap-3 bg-green px-5 text-xs font-semibold text-black"
+              className="mt-1 inline-flex h-12 w-full items-center justify-center gap-3 bg-green px-5 text-xs font-semibold text-beige transition-colors hover:bg-[#2f352b] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isLoading ? "Creating account..." : "Create account"}
               {!isLoading && <ArrowRight size={16} />}
             </button>
           </form>
 
+          {/* API and authentication messages */}
           {message && (
             <p
               role={isError ? "alert" : "status"}
