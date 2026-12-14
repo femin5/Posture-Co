@@ -87,7 +87,6 @@ function Account() {
     setIsSavingProfile(true);
     setProfileError("");
     setProfileSuccess("");
-    setAddressError("");
 
     try {
       const response = await apiClient.get("/users", {
@@ -122,7 +121,9 @@ function Account() {
       setProfileSuccess("Profile updated successfully.");
     } catch (err) {
       console.error("Profile update failed:", err);
-      setProfileError("Unable to update your profile. Please try again.");
+      setProfileError(
+        "Unable to update your profile. Please try again."
+      );
     } finally {
       setIsSavingProfile(false);
     }
@@ -162,7 +163,6 @@ function Account() {
     setIsSavingAddress(true);
     setAddressError("");
     setAddressSuccess("");
-    setProfileError("");
 
     try {
       const updatedAddress = {
@@ -185,7 +185,9 @@ function Account() {
       setAddressSuccess("Delivery address saved successfully.");
     } catch (err) {
       console.error("Address update failed:", err);
-      setAddressError("Unable to save your address. Please try again.");
+      setAddressError(
+        "Unable to save your address. Please try again."
+      );
     } finally {
       setIsSavingAddress(false);
     }
@@ -199,37 +201,49 @@ function Account() {
     <div>
       <Navbar />
 
-      <main className="min-h-[65vh] bg-white px-5 pb-12 pt-24 sm:px-8 sm:pb-16 sm:pt-28">
+      <main className="min-h-[65vh] bg-white px-5 pb-16 pt-24 sm:px-8 sm:pt-28">
         <div className="mx-auto max-w-6xl">
-          {/* Page heading */}
-          <header className="mb-8 text-center sm:mb-10">
+          <header className="mb-10 border-b border-[#e4e2db] pb-8 sm:mb-12">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#74776c]">
-              Your account
+              My account / Overview
             </p>
 
-            <h1 className="mt-3 break-words font-display text-3xl font-medium leading-tight tracking-[-0.04em] text-ink sm:text-4xl">
-              Welcome back
-              {user.fullName ? `, ${user.fullName}` : ""}
-            </h1>
+            <div className="mt-4 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+              <div>
+                <h1 className="break-words font-display text-3xl font-medium leading-tight tracking-[-0.04em] text-ink sm:text-4xl">
+                  Welcome back
+                  {user.fullName ? `, ${user.fullName}` : ""}
+                </h1>
 
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted">
-              Manage your profile, update your delivery details, and keep
-              track of your purchases.
-            </p>
+                <p className="mt-3 max-w-xl text-sm leading-6 text-muted">
+                  Manage your personal details and Delivery preferences
+                </p>
+              </div>
+
+            </div>
           </header>
 
-          {/* Account information */}
-          <section className="border border-[#e4e2db] bg-white">
-            <div className="p-5 sm:p-7">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#74776c]">
-                    Account details
-                  </p>
+          <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
+            <section className="h-full min-w-0 border border-[#e4e2db] bg-white p-5 sm:p-7">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#f5f4ef]">
+                    <UserRound
+                      size={19}
+                      strokeWidth={1.5}
+                      className="text-[#55594f]"
+                    />
+                  </div>
 
-                  <h2 className="mt-2 font-display text-xl font-medium tracking-[-0.035em] text-ink">
-                    Personal information
-                  </h2>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#74776c]">
+                      Account details
+                    </p>
+
+                    <h2 className="mt-2 font-display text-xl font-medium tracking-[-0.035em] text-ink">
+                      Personal information
+                    </h2>
+                  </div>
                 </div>
 
                 {!isEditingProfile && (
@@ -244,9 +258,9 @@ function Account() {
                       setProfileSuccess("");
                       setIsEditingProfile(true);
                     }}
-                    className="inline-flex shrink-0 items-center gap-2 py-1 text-[11px] font-medium text-[#55594f] transition-colors hover:text-black"
+                    className="inline-flex shrink-0 items-center gap-1.5 py-1 text-[11px] font-medium text-[#55594f] transition-colors hover:text-black"
                   >
-                    <Pencil size={14} />
+                    <Pencil size={13} />
                     Edit profile
                   </button>
                 )}
@@ -268,7 +282,7 @@ function Account() {
                       required
                       minLength={2}
                       autoComplete="name"
-                      className="h-11 w-full border border-[#deddd5] bg-white px-3 text-sm text-ink outline-none transition-colors focus:border-[#737b69]"
+                      className="h-11 w-full border border-[#deddd5] bg-white px-3 text-sm text-ink outline-none focus:border-[#737b69]"
                       placeholder="Enter your full name"
                     />
                   </label>
@@ -282,7 +296,7 @@ function Account() {
                       onChange={handleProfileChange}
                       required
                       autoComplete="email"
-                      className="h-11 w-full border border-[#deddd5] bg-white px-3 text-sm text-ink outline-none transition-colors focus:border-[#737b69]"
+                      className="h-11 w-full border border-[#deddd5] bg-white px-3 text-sm text-ink outline-none focus:border-[#737b69]"
                       placeholder="Enter your email address"
                     />
                   </label>
@@ -297,7 +311,7 @@ function Account() {
                     <button
                       type="submit"
                       disabled={isSavingProfile}
-                      className="inline-flex h-11 items-center justify-center gap-2 bg-black px-5 text-xs font-semibold text-white transition-colors hover:bg-[#2f352b] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex h-10 items-center justify-center gap-2 bg-black px-4 text-xs font-semibold text-white transition-colors hover:bg-[#2f352b] disabled:opacity-50"
                     >
                       <Check size={15} />
                       {isSavingProfile ? "Saving..." : "Save changes"}
@@ -314,7 +328,7 @@ function Account() {
                         setIsEditingProfile(false);
                         setProfileError("");
                       }}
-                      className="inline-flex h-11 items-center justify-center gap-2 border border-[#deddd5] px-5 text-xs text-[#55594f] transition-colors hover:bg-[#f5f4ef] disabled:opacity-50"
+                      className="inline-flex h-10 items-center justify-center gap-2 border border-[#deddd5] px-4 text-xs text-[#55594f] transition-colors hover:bg-[#f5f4ef] disabled:opacity-50"
                     >
                       <X size={15} />
                       Cancel
@@ -322,12 +336,12 @@ function Account() {
                   </div>
                 </form>
               ) : (
-                <div className="mt-7 grid gap-6 sm:grid-cols-2 sm:gap-8">
-                  <div className="flex min-w-0 items-start gap-4">
+                <div className="mt-7 grid gap-6">
+                  <div className="flex min-w-0 items-start gap-3">
                     <UserRound
-                      size={19}
+                      size={17}
                       strokeWidth={1.5}
-                      className="mt-1 shrink-0 text-[#74776c]"
+                      className="mt-0.5 shrink-0 text-[#85877f]"
                     />
 
                     <div className="min-w-0">
@@ -338,11 +352,11 @@ function Account() {
                     </div>
                   </div>
 
-                  <div className="flex min-w-0 items-start gap-4">
+                  <div className="flex min-w-0 items-start gap-3">
                     <Mail
-                      size={19}
+                      size={17}
                       strokeWidth={1.5}
-                      className="mt-1 shrink-0 text-[#74776c]"
+                      className="mt-0.5 shrink-0 text-[#85877f]"
                     />
 
                     <div className="min-w-0">
@@ -362,21 +376,22 @@ function Account() {
                   {profileSuccess}
                 </p>
               )}
-            </div>
+            </section>
 
-            {/* Delivery address */}
-            <div className="border-t border-[#e4e2db] p-5 sm:p-7">
-              <div className="flex items-start justify-between gap-4">
+            <section className="h-full min-w-0 border border-[#e4e2db] bg-white p-5 sm:p-7">
+              <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <MapPin
-                    size={19}
-                    strokeWidth={1.5}
-                    className="mt-0.5 shrink-0 text-[#74776c]"
-                  />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#f5f4ef]">
+                    <MapPin
+                      size={19}
+                      strokeWidth={1.5}
+                      className="text-[#55594f]"
+                    />
+                  </div>
 
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#74776c]">
-                      Your details
+                      Delivery preferences
                     </p>
 
                     <h2 className="mt-2 font-display text-xl font-medium tracking-[-0.035em] text-ink">
@@ -398,9 +413,9 @@ function Account() {
                       setAddressSuccess("");
                       setIsEditingAddress(true);
                     }}
-                    className="inline-flex shrink-0 items-center gap-2 py-1 text-[11px] font-medium text-[#55594f] transition-colors hover:text-black"
+                    className="inline-flex shrink-0 items-center gap-1.5 py-1 text-[11px] font-medium text-[#55594f] transition-colors hover:text-black"
                   >
-                    <Pencil size={14} />
+                    <Pencil size={13} />
                     {user.address ? "Edit address" : "Add address"}
                   </button>
                 )}
@@ -426,39 +441,37 @@ function Account() {
                     />
                   </label>
 
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <label className="grid gap-2 text-xs text-[#666a60]">
-                      City
-                      <input
-                        type="text"
-                        name="city"
-                        value={addressForm.city}
-                        onChange={handleAddressChange}
-                        required
-                        autoComplete="address-level2"
-                        className="h-11 w-full border border-[#deddd5] bg-white px-3 text-sm text-ink outline-none focus:border-[#737b69]"
-                        placeholder="Your city"
-                      />
-                    </label>
+                  <label className="grid gap-2 text-xs text-[#666a60]">
+                    City
+                    <input
+                      type="text"
+                      name="city"
+                      value={addressForm.city}
+                      onChange={handleAddressChange}
+                      required
+                      autoComplete="address-level2"
+                      className="h-11 w-full border border-[#deddd5] bg-white px-3 text-sm text-ink outline-none focus:border-[#737b69]"
+                      placeholder="Your city"
+                    />
+                  </label>
 
-                    <label className="grid gap-2 text-xs text-[#666a60]">
-                      PIN code
-                      <input
-                        type="text"
-                        name="postalCode"
-                        value={addressForm.postalCode}
-                        onChange={handleAddressChange}
-                        required
-                        inputMode="numeric"
-                        pattern="[1-9][0-9]{5}"
-                        maxLength={6}
-                        autoComplete="postal-code"
-                        title="Enter a valid 6-digit Indian PIN code"
-                        className="h-11 w-full border border-[#deddd5] bg-white px-3 text-sm text-ink outline-none focus:border-[#737b69]"
-                        placeholder="6-digit PIN code"
-                      />
-                    </label>
-                  </div>
+                  <label className="grid gap-2 text-xs text-[#666a60]">
+                    PIN code
+                    <input
+                      type="text"
+                      name="postalCode"
+                      value={addressForm.postalCode}
+                      onChange={handleAddressChange}
+                      required
+                      inputMode="numeric"
+                      pattern="[1-9][0-9]{5}"
+                      maxLength={6}
+                      autoComplete="postal-code"
+                      title="Enter a valid 6-digit Indian PIN code"
+                      className="h-11 w-full border border-[#deddd5] bg-white px-3 text-sm text-ink outline-none focus:border-[#737b69]"
+                      placeholder="6-digit PIN code"
+                    />
+                  </label>
 
                   {addressError && (
                     <p role="alert" className="text-xs leading-5 text-red-600">
@@ -470,7 +483,7 @@ function Account() {
                     <button
                       type="submit"
                       disabled={isSavingAddress}
-                      className="inline-flex h-11 items-center justify-center gap-2 bg-black px-5 text-xs font-semibold text-white transition-colors hover:bg-[#2f352b] disabled:opacity-50"
+                      className="inline-flex h-10 items-center justify-center gap-2 bg-black px-4 text-xs font-semibold text-white transition-colors hover:bg-[#2f352b] disabled:opacity-50"
                     >
                       <Check size={15} />
                       {isSavingAddress ? "Saving..." : "Save address"}
@@ -488,7 +501,7 @@ function Account() {
                         setIsEditingAddress(false);
                         setAddressError("");
                       }}
-                      className="inline-flex h-11 items-center justify-center gap-2 border border-[#deddd5] px-5 text-xs text-[#55594f] transition-colors hover:bg-[#f5f4ef] disabled:opacity-50"
+                      className="inline-flex h-10 items-center justify-center gap-2 border border-[#deddd5] px-4 text-xs text-[#55594f] transition-colors hover:bg-[#f5f4ef] disabled:opacity-50"
                     >
                       <X size={15} />
                       Cancel
@@ -498,8 +511,8 @@ function Account() {
               ) : (
                 <div className="mt-7">
                   {user.address ? (
-                    <div className="border border-[#e4e2db] bg-[#faf9f6] p-5 sm:p-6">
-                      <p className="text-sm leading-6 text-ink">
+                    <div className="border border-[#e4e2db] bg-[#faf9f6] p-5">
+                      <p className="break-words text-sm leading-6 text-ink">
                         {user.address}
                       </p>
 
@@ -510,10 +523,9 @@ function Account() {
                       </p>
                     </div>
                   ) : (
-                    <div className="border border-[#e4e2db] p-5 sm:p-6">
+                    <div className="border border-[#e4e2db] p-5">
                       <p className="text-sm leading-6 text-muted">
-                        No delivery address saved yet. Add your address to
-                        make checkout quicker.
+                        No delivery address saved yet.
                       </p>
 
                       <button
@@ -527,7 +539,7 @@ function Account() {
                           setAddressError("");
                           setIsEditingAddress(true);
                         }}
-                        className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#55594f] transition-colors hover:text-black"
+                        className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[#55594f] hover:text-black"
                       >
                         Add delivery address
                         <ArrowRight size={15} />
@@ -542,10 +554,9 @@ function Account() {
                   {addressSuccess}
                 </p>
               )}
-            </div>
-          </section>
+            </section>
+          </div>
 
-          {/* Order history */}
           <section className="mt-6">
             <button
               type="button"
@@ -553,39 +564,41 @@ function Account() {
               className="group flex w-full items-center justify-between gap-4 border border-[#e4e2db] bg-white p-5 text-left transition-colors hover:bg-[#faf9f6] sm:p-6"
             >
               <span className="flex min-w-0 items-center gap-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#e4e2db]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#f5f4ef]">
                   <ShoppingBag
-                    size={18}
+                    size={19}
                     strokeWidth={1.5}
-                    className="text-[#74776c]"
+                    className="text-[#55594f]"
                   />
                 </span>
 
                 <span className="min-w-0">
-                  <span className="block text-sm font-medium text-ink">
-                    Order history
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#74776c]">
+                    Purchase history
+                  </span>
+
+                  <span className="mt-1 block text-base font-medium text-ink">
+                    Your orders
                   </span>
 
                   <span className="mt-1 block text-xs leading-5 text-[#85877f]">
-                    View your previous orders and purchases
+                    Track deliveries and view your previous purchases.
                   </span>
                 </span>
               </span>
 
               <ArrowRight
-                size={18}
+                size={19}
                 strokeWidth={1.5}
                 className="shrink-0 text-[#74776c] transition-transform group-hover:translate-x-1"
               />
             </button>
           </section>
-
-          {/* Sign out */}
-          <div className="flex justify-center pt-8">
+          <div className="mt-6 flex justify-center">
             <button
               type="button"
               onClick={() => setShowSignOutModal(true)}
-              className="inline-flex h-11 items-center justify-center gap-2 border border-[#deddd5] px-5 text-xs font-semibold text-[#55594f] transition-colors hover:bg-[#f5f4ef]"
+              className="inline-flex h-10 items-center justify-center gap-2 border border-[#deddd5] px-5 text-xs font-medium text-[#55594f] transition-colors hover:bg-[#f5f4ef]"
             >
               <LogOut size={15} />
               Sign out

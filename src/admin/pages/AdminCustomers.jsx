@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from "react";
 import {
   useMutation,
@@ -5,10 +6,12 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
+  ArrowDownUp,
   Ban,
   CheckCircle2,
   Search,
   UserRound,
+  Users,
   X,
 } from "lucide-react";
 
@@ -21,12 +24,10 @@ import { usePagination } from "../hooks/usePagination";
 export default function AdminCustomers() {
   const queryClient = useQueryClient();
 
-  const {
-    confirm,
-    dialog: confirmDialog,
-  } = useAdminConfirm();
+  const { confirm, dialog: confirmDialog } = useAdminConfirm();
 
   const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("name-asc");
   const [selectedCustomer, setSelectedCustomer] = useState(null);
 
   const {
@@ -35,14 +36,12 @@ export default function AdminCustomers() {
     isError,
   } = useQuery({
     queryKey: ["admin-customers"],
-    queryFn: async () =>
-      (await apiClient.get("/users")).data,
+    queryFn: async () => (await apiClient.get("/users")).data,
   });
 
   const { data: allOrders = [] } = useQuery({
     queryKey: ["admin-orders"],
-    queryFn: async () =>
-      (await apiClient.get("/orders")).data,
+    queryFn: async () => (await apiClient.get("/orders")).data,
   });
 
   const blockMutation = useMutation({
@@ -63,37 +62,90 @@ export default function AdminCustomers() {
     },
   });
 
-  const filtered = useMemo(
-    () =>
-      customers.filter((customer) =>
-        `${customer.fullName || ""} ${customer.email || ""} ${
-          customer.id || ""
-        }`
-          .toLowerCase()
-          .includes(search.trim().toLowerCase())
-      ),
-    [customers, search]
-  );
-
-  // Pagination: 10 customers per page
-  const pagination = usePagination(filtered, 10);
-
   function customerOrders(customer) {
     return allOrders
       .filter(
         (order) =>
           String(order.userId) === String(customer.id) ||
-          order.customer?.email?.toLowerCase() ===
-            customer.email?.toLowerCase()
+          (
+            order.customer?.email &&
+            customer.email &&
+            order.customer.email.toLowerCase() ===
+              customer.email.toLowerCase()
+          )
       )
       .sort(
         (a, b) =>
-          new Date(b.createdAt) - new Date(a.createdAt)
+          new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
       );
   }
 
+  function customerSpend(customer) {
+    return customerOrders(customer)
+      .filter(
+        (order) =>
+          String(order.status).toLowerCase() !== "cancelled"
+      )
+      .reduce(
+        (total, order) => total + (Number(order.total) || 0),
+        0
+      );
+  }
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    const result = customers.filter((customer) =>
+      `${customer.fullName || ""} ${customer.email || ""} ${
+        customer.id || ""
+      }`
+        .toLowerCase()
+        .includes(query)
+    );
+
+    result.sort((a, b) => {
+      switch (sortBy) {
+        case "name-asc":
+          return (a.fullName || "").localeCompare(b.fullName || "");
+
+        case "name-desc":
+          return (b.fullName || "").localeCompare(a.fullName || "");
+
+        case "orders-desc":
+          return customerOrders(b).length - customerOrders(a).length;
+
+        case "orders-asc":
+          return customerOrders(a).length - customerOrders(b).length;
+
+        case "spend-desc":
+          return customerSpend(b) - customerSpend(a);
+
+        case "spend-asc":
+          return customerSpend(a) - customerSpend(b);
+
+        case "newest":
+          return (
+            new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+          );
+
+        case "oldest":
+          return (
+            new Date(a.createdAt || 0) - new Date(b.createdAt || 0)
+          );
+
+        default:
+          return 0;
+      }
+    });
+
+    return result;
+  }, [customers, allOrders, search, sortBy]);
+
+  const pagination = usePagination(filtered, 10);
+
   return (
     <div className="mx-auto max-w-[1450px]">
+     
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#778271]">
           Relationships
@@ -108,7 +160,7 @@ export default function AdminCustomers() {
         </p>
       </div>
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
+      <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_230px]">
         <label className="flex h-11 items-center gap-2 rounded-xl border border-[#e2e6de] bg-white px-3 text-[#81887c]">
           <Search size={17} />
 
@@ -123,8 +175,50 @@ export default function AdminCustomers() {
           />
         </label>
 
-        <div className="flex h-11 items-center rounded-xl border border-[#e2e6de] bg-white px-4 text-xs text-[#7a8176]">
-          {filtered.length} customers
+        <label className="flex h-11 items-center gap-2 rounded-xl border border-[#e2e6de] bg-white px-3 text-xs text-[#7a8176]">
+          <ArrowDownUp size={16} />
+
+          <span className="shrink-0">Sort by</span>
+
+          <select
+            value={sortBy}
+            onChange={(event) => {
+              setSortBy(event.target.value);
+              pagination.setPage(1);
+            }}
+            className="min-w-0 flex-1 cursor-pointer bg-transparent text-xs text-[#343a32] outline-none"
+          >
+            <option value="name-asc">Name: A–Z</option>
+            <option value="name-desc">Name: Z–A</option>
+            <option value="orders-desc">Most orders</option>
+            <option value="orders-asc">Fewest orders</option>
+            <option value="spend-desc">Highest spend</option>
+            <option value="spend-asc">Lowest spend</option>
+            <option value="newest">Newest customers</option>
+            <option value="oldest">Oldest customers</option>
+          </select>
+        </label>
+      </div>
+
+     
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <p className="text-xs text-[#7a8176]">
+          {search.trim()
+            ? `${filtered.length} matching customers`
+            : "Customer directory"}
+        </p>
+
+        <div className="flex items-center gap-2 rounded-xl border border-[#e2e6de] bg-white px-4 py-2.5">
+          <Users size={16} className="text-[#778271]" />
+
+          <div>
+            <p className="text-[10px] text-[#858c80]">
+              Total Customers
+            </p>
+            <p className="text-sm font-semibold text-[#343a32]">
+              {customers.length}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -156,18 +250,7 @@ export default function AdminCustomers() {
               <tbody>
                 {pagination.pageItems.map((customer) => {
                   const orders = customerOrders(customer);
-
-                  const spend = orders
-                    .filter(
-                      (order) =>
-                        String(order.status).toLowerCase() !==
-                        "cancelled"
-                    )
-                    .reduce(
-                      (sum, order) =>
-                        sum + (Number(order.total) || 0),
-                      0
-                    );
+                  const spend = customerSpend(customer);
 
                   return (
                     <tr
@@ -196,10 +279,7 @@ export default function AdminCustomers() {
                         <p>{customer.email || "No email"}</p>
 
                         <p className="mt-1 text-[10px] text-[#8a9085]">
-                          {[
-                            customer.city,
-                            customer.postalCode,
-                          ]
+                          {[customer.city, customer.postalCode]
                             .filter(Boolean)
                             .join(" · ") || "No address saved"}
                         </p>
@@ -226,9 +306,7 @@ export default function AdminCustomers() {
                       <td className="px-5 py-4">
                         <div className="flex justify-end gap-2">
                           <button
-                            onClick={() =>
-                              setSelectedCustomer(customer)
-                            }
+                            onClick={() => setSelectedCustomer(customer)}
                             className="rounded-lg border border-[#e2e6de] px-3 py-2 text-[10px] font-semibold hover:bg-[#f7f8f5]"
                           >
                             View profile
@@ -252,7 +330,8 @@ export default function AdminCustomers() {
                                 });
                               }
                             }}
-                            className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
+                            disabled={blockMutation.isPending}
+                            className={`flex h-8 w-8 items-center justify-center rounded-lg border disabled:opacity-50 ${
                               customer.isBlocked
                                 ? "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
                                 : "border-red-100 text-red-600 hover:bg-red-50"
@@ -286,6 +365,7 @@ export default function AdminCustomers() {
         )}
       </div>
 
+  
       <Pagination
         page={pagination.page}
         totalPages={pagination.totalPages}
@@ -294,6 +374,7 @@ export default function AdminCustomers() {
         onPageChange={pagination.setPage}
       />
 
+   
       {selectedCustomer && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#182019]/50 p-4"
@@ -364,7 +445,8 @@ export default function AdminCustomers() {
 
             <div className="px-6 pb-6">
               <h3 className="text-sm font-semibold">
-                Order history ({customerOrders(selectedCustomer).length})
+                Order history (
+                {customerOrders(selectedCustomer).length})
               </h3>
 
               <div className="mt-3 divide-y divide-[#edf0e9] rounded-xl border border-[#edf0e9]">
@@ -374,9 +456,7 @@ export default function AdminCustomers() {
                     className="flex flex-wrap items-center justify-between gap-3 p-4 text-xs"
                   >
                     <div>
-                      <p className="font-semibold">
-                        Order #{order.id}
-                      </p>
+                      <p className="font-semibold">Order #{order.id}</p>
 
                       <p className="mt-1 text-[10px] text-[#858c80]">
                         {dateLabel(order.createdAt)} ·{" "}

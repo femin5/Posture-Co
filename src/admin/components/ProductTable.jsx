@@ -22,9 +22,7 @@ export default function ProductTable({
           </span>
         </p>
 
-        <p className="hidden text-[10px] text-[#858c80] sm:block">
-          Changes appear on the storefront after refresh.
-        </p>
+       
       </div>
 
       {isLoading ? (

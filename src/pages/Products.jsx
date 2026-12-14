@@ -38,7 +38,7 @@ function Products() {
     ? requestedCategory
     : "All";
 
-  // Filter products by category and search
+  
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
 
@@ -59,7 +59,6 @@ function Products() {
     });
   }, [products, activeCategory, search]);
 
-  // Sort filtered products
   const sortedProducts = useMemo(() => {
     const result = [...filteredProducts];
 
@@ -72,7 +71,7 @@ function Products() {
     return result;
   }, [filteredProducts, sortOrder]);
 
-  // Calculate pagination from filtered and sorted products
+  
   const totalPages = Math.ceil(
     sortedProducts.length / productsPerPage
   );
@@ -84,7 +83,7 @@ function Products() {
     startIndex + productsPerPage
   );
 
-  // Reset pagination when filters or sorting change
+ 
   useEffect(() => {
     setCurrentPage(1);
   }, [activeCategory, search, sortOrder]);
@@ -117,7 +116,7 @@ function Products() {
           className="px-[5%] pb-[65px] pt-6 sm:px-[9%] sm:pb-[95px] sm:pt-[39px]"
           aria-label="Product collection"
         >
-          {/* Filters, search and sorting */}
+         
           <div className="flex flex-col-reverse items-stretch gap-[15px] border-b border-line pb-[18px] sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <div
               className="flex flex-wrap gap-0.5 sm:gap-[7px]"
@@ -171,7 +170,7 @@ function Products() {
             </div>
           </div>
 
-          {/* Products */}
+          
           {isLoading ? (
             <p className="py-10 text-center text-sm text-gray-500">
               Loading products...

@@ -1,7 +1,6 @@
 
 import { useCallback, useRef, useState } from "react";
 
-/** A Posture&Co-themed replacement for the browser's native confirm() popup. */
 export function useAdminConfirm() {
   const [options, setOptions] = useState(null);
   const resolver = useRef(null);

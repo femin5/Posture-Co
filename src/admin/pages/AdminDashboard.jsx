@@ -13,10 +13,7 @@ import { Link } from "react-router-dom";
 import RevenueHistogram from "../components/RevenueHistogram";
 import OrderStatusPie from "../components/OrderStatusPie";
 import useAdminDashboard from "../hooks/useAdminDashboard";
-import {
-  getDashboardStats,
-  getStatus,
-} from "../utils/adminDashboardUtils";
+import {getDashboardStats, getStatus,} from "../utils/adminDashboardUtils";
 
 const CHART_COLORS = {
   blue: "#4E79A7",
@@ -121,7 +118,6 @@ export default function AdminDashboard() {
   const {
     validOrders,
     cancelledOrders,
-    revenueOrders,
     revenue,
     pending,
     lowStock,
@@ -131,8 +127,7 @@ export default function AdminDashboard() {
     recent,
   } = getDashboardStats(products, users, orders);
 
-  // Count all orders except cancelled ones.
-  // Returned and refunded orders still count as sales.
+  
   const totalSales = validOrders.filter(
     (order) => getStatus(order.status) !== "cancelled"
   ).length;
@@ -145,13 +140,7 @@ export default function AdminDashboard() {
       icon: CircleDollarSign,
       tone: "bg-[#EAF0F6] text-[#4E79A7]",
     },
-    {
-      label: "Total sales",
-      value: totalSales,
-      note: "Orders excluding cancellations",
-      icon: TrendingUp,
-      tone: "bg-[#EAF3E8] text-[#59A14F]",
-    },
+  
     {
       label: "Total orders",
       value: validOrders.length,
@@ -177,8 +166,8 @@ export default function AdminDashboard() {
 
   return (
     <div className="mx-auto max-w-[1450px] text-[#222820]">
-      {/* Page heading */}
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6B7280]">
             Overview
@@ -201,7 +190,7 @@ export default function AdminDashboard() {
         </Link>
       </div>
 
-      {/* Summary cards */}
+     
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {stats.map(({ label, value, note, icon: Icon, tone }) => (
           <article
@@ -215,10 +204,7 @@ export default function AdminDashboard() {
                 <Icon size={20} />
               </span>
 
-              <ArrowUpRight
-                size={16}
-                className="text-[#BAB0AC]"
-              />
+             
             </div>
 
             <p className="mt-5 text-xs text-[#6B7280]">
@@ -236,7 +222,7 @@ export default function AdminDashboard() {
         ))}
       </section>
 
-      {/* Revenue chart and inventory */}
+      
       <section className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(300px,0.85fr)]">
         <article className="rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:p-7">
           <div className="flex items-start justify-between">
@@ -278,9 +264,7 @@ export default function AdminDashboard() {
               <div>
                 <p className="text-xs font-medium">Low stock</p>
 
-                <p className="mt-1 text-[10px] text-[#6B7280]">
-                  Between 1 and 5 units remaining
-                </p>
+                
               </div>
 
               <span className="text-2xl font-semibold">
@@ -292,9 +276,7 @@ export default function AdminDashboard() {
               <div>
                 <p className="text-xs font-medium">Out of stock</p>
 
-                <p className="mt-1 text-[10px] text-[#6B7280]">
-                  Products requiring restocking
-                </p>
+               
               </div>
 
               <span className="text-2xl font-semibold">
@@ -306,9 +288,7 @@ export default function AdminDashboard() {
               <div>
                 <p className="text-xs font-medium">Pending orders</p>
 
-                <p className="mt-1 text-[10px] text-[#6B7280]">
-                  Waiting for confirmation
-                </p>
+                
               </div>
 
               <span className="text-2xl font-semibold">
@@ -326,7 +306,7 @@ export default function AdminDashboard() {
         </article>
       </section>
 
-      {/* Order status and store overview */}
+     
       <section className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <article className="rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:p-7">
           <div className="flex items-start justify-between">
@@ -426,7 +406,7 @@ export default function AdminDashboard() {
         </article>
       </section>
 
-      {/* Recent orders */}
+      
       <section className="mt-6 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
         <div className="flex items-center justify-between gap-3 border-b border-[#E5E7EB] px-5 py-5 sm:px-7">
           <div>

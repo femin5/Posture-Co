@@ -32,7 +32,7 @@ function Register() {
   async function handleFormSubmit(formData) {
     clearMessage();
 
-    // Data has already been validated by Zod.
+   
     const fullName = formData.fullName;
     const email = formData.email.toLowerCase();
     const password = formData.password;
@@ -40,7 +40,7 @@ function Register() {
     setIsLoading(true);
 
     try {
-      // Check whether this email is already registered.
+     
       const existingUsers = await getUserByEmail(email);
 
       if (existingUsers.length > 0) {
@@ -48,7 +48,6 @@ function Register() {
         return;
       }
 
-      // Create the account.
       const newUser = await registerUser({
         fullName,
         email,
@@ -56,7 +55,7 @@ function Register() {
         createdAt: new Date().toISOString(),
       });
 
-      // Do not store the password in Redux.
+    
       const { password: _, ...safeUser } = newUser;
 
       dispatch(setUser(safeUser));
@@ -111,7 +110,7 @@ function Register() {
             onSubmit={handleSubmit}
             noValidate
           >
-            {/* Full name */}
+           
             <label className="grid gap-2 text-[11px] font-medium text-[#55594f]">
               Full name
 
@@ -144,7 +143,6 @@ function Register() {
               )}
             </label>
 
-            {/* Email */}
             <label className="grid gap-2 text-[11px] font-medium text-[#55594f]">
               Email address
 
@@ -177,7 +175,7 @@ function Register() {
               )}
             </label>
 
-            {/* Password */}
+            
             <label className="grid gap-2 text-[11px] font-medium text-[#55594f]">
               Password
 
@@ -229,7 +227,6 @@ function Register() {
               )}
             </label>
 
-            {/* Confirm password */}
             <label className="grid gap-2 text-[11px] font-medium text-[#55594f]">
               Confirm password
 
@@ -264,7 +261,7 @@ function Register() {
               )}
             </label>
 
-            {/* Submit */}
+          
             <button
               type="submit"
               disabled={isLoading}
@@ -275,7 +272,6 @@ function Register() {
             </button>
           </form>
 
-          {/* API and authentication messages */}
           {message && (
             <p
               role={isError ? "alert" : "status"}

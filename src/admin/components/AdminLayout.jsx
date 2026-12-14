@@ -81,7 +81,7 @@ export default function AdminLayout() {
           />
         </div>
 
-        {/* Navigation */}
+        
         <div className="px-4 pb-2 pt-6">
           <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[#85857d]">
             Store management
@@ -108,7 +108,6 @@ export default function AdminLayout() {
           ))}
         </nav>
 
-        {/* Logout */}
         <div className="hidden border-t border-[#eeeeec] p-4 lg:block">
           <button
             type="button"
@@ -134,7 +133,6 @@ export default function AdminLayout() {
         </button>
       </aside>
 
-      {/* Main content */}
       <div className="min-w-0 lg:ml-[250px]">
         <header className="sticky top-0 z-30 flex min-h-[78px] items-center justify-between border-b border-[#eeeeec] bg-white/95 px-5 backdrop-blur sm:px-8 lg:px-10">
           <div>

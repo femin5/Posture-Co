@@ -27,7 +27,7 @@ function ReturnModal({
         aria-labelledby="return-modal-title"
         className="relative w-full max-w-md border border-[#e4e2db] bg-white p-6 shadow-xl sm:p-8"
       >
-        {/* Close button */}
+      
         <button
           type="button"
           onClick={onClose}
@@ -38,12 +38,12 @@ function ReturnModal({
           <X size={18} />
         </button>
 
-        {/* Icon */}
+     
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f5f4ef] text-[#292c25]">
           <RotateCcw size={23} strokeWidth={1.5} />
         </div>
 
-        {/* Heading */}
+      
         <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#74776c]">
           Product return
         </p>
@@ -55,7 +55,7 @@ function ReturnModal({
           Request a return?
         </h2>
 
-        {/* Description */}
+    
         <p className="mt-3 text-sm leading-6 text-[#74776c]">
           Are you sure you want to request a return for
           order{" "}
@@ -70,7 +70,7 @@ function ReturnModal({
           review. The return is not approved automatically.
         </p>
 
-        {/* Error message */}
+      
         {error && (
           <p
             role="alert"
@@ -80,7 +80,6 @@ function ReturnModal({
           </p>
         )}
 
-        {/* Actions */}
         <div className="mt-7 grid grid-cols-2 gap-3">
           <button
             type="button"

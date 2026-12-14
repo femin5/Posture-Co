@@ -17,7 +17,6 @@ const emptyForm = {
   stock: "",
   description: "",
   image: "",
-  badge: "",
   active: true,
 };
 
@@ -52,7 +51,6 @@ export default function AdminProducts() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [imageError, setImageError] = useState("");
 
-  // Search and filter products
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
       const query = search.trim().toLowerCase();
@@ -74,10 +72,8 @@ export default function AdminProducts() {
     });
   }, [products, search, statusFilter]);
 
-  // Pagination: 10 products per page
   const pagination = usePagination(filteredProducts, 10);
 
-  // Open form to create a product
   function openCreate() {
     setEditingProduct(null);
     resetForm(emptyForm);
@@ -85,7 +81,6 @@ export default function AdminProducts() {
     setIsFormOpen(true);
   }
 
-  // Open form to edit a product
   function openEdit(product) {
     setEditingProduct(product);
 
@@ -96,7 +91,6 @@ export default function AdminProducts() {
       stock: String(product.stock ?? 0),
       description: product.description || "",
       image: product.image || "",
-      badge: product.badge || "",
       active: product.active !== false,
     });
 
@@ -104,7 +98,7 @@ export default function AdminProducts() {
     setIsFormOpen(true);
   }
 
-  // Close form and reset values
+  
   function closeForm() {
     setIsFormOpen(false);
     setEditingProduct(null);
@@ -112,7 +106,6 @@ export default function AdminProducts() {
     setImageError("");
   }
 
-  // Validate and preview uploaded image
   function handleImage(event) {
     const file = event.target.files?.[0];
 
@@ -151,40 +144,44 @@ export default function AdminProducts() {
     reader.readAsDataURL(file);
   }
 
-  // Validate and save product
-  function handleSubmit(event) {
-    event.preventDefault();
 
-    setError("");
+async function handleSubmit(event) {
+  event.preventDefault();
+  setError("");
 
-    if (imageError) {
-      setError("Please select a valid product image.");
-      return;
-    }
+  console.log("Submitting product:", form);
 
-    const validatedData = validateForm();
-
-    if (!validatedData) return;
-
-    saveMutation.mutate(
-      {
-        productId: editingProduct?.id,
-        payload: validatedData,
-      },
-      {
-        onSuccess: () => {
-          closeForm();
-        },
-        onError: () => {
-          setError(
-            "Could not save this product. Check JSON Server and try again."
-          );
-        },
-      }
-    );
+  if (imageError) {
+    setError("Please select a valid product image.");
+    return;
   }
 
-  // Activate or deactivate a product
+  const validatedData = validateForm();
+
+  if (!validatedData) {
+    setError("Please check the required fields and correct any validation errors.");
+    console.log("Product validation failed:", fieldErrors);
+    return;
+  }
+
+  try {
+    await saveMutation.mutateAsync({
+      productId: editingProduct?.id,
+      payload: validatedData,
+    });
+
+    closeForm();
+  } catch (error) {
+    console.error("Product save failed:", error);
+
+    setError(
+      error.response?.data?.message ||
+      error.message ||
+      "Could not save this product. Check JSON Server and try again."
+    );
+  }
+}
+
   async function handleToggle(product) {
     const active = product.active === false;
 
@@ -198,7 +195,7 @@ export default function AdminProducts() {
     }
   }
 
-  // Delete a product
+
   async function handleDelete(product) {
     const accepted = await confirm(
       `Delete ${product.name}? This action cannot be undone.`,
@@ -212,7 +209,7 @@ export default function AdminProducts() {
 
   return (
     <div className="mx-auto max-w-[1450px]">
-      {/* Page heading */}
+      
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#778271]">
@@ -238,7 +235,7 @@ export default function AdminProducts() {
         </button>
       </div>
 
-      {/* Search and status filter */}
+    
       <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
         <label className="flex h-11 items-center gap-2 rounded-xl border border-[#e2e6de] bg-white px-3 text-[#81887c]">
           <Search size={17} />
@@ -268,7 +265,6 @@ export default function AdminProducts() {
         </select>
       </div>
 
-      {/* Product table component (shows only the current page) */}
       <ProductTable
         products={pagination.pageItems}
         totalCount={filteredProducts.length}
@@ -281,7 +277,7 @@ export default function AdminProducts() {
         onDelete={handleDelete}
       />
 
-      {/* Page navigation */}
+    
       <Pagination
         page={pagination.page}
         totalPages={pagination.totalPages}
@@ -290,7 +286,6 @@ export default function AdminProducts() {
         onPageChange={pagination.setPage}
       />
 
-      {/* Create/edit product modal component */}
       <ProductFormModal
         isOpen={isFormOpen}
         onClose={closeForm}
@@ -305,7 +300,6 @@ export default function AdminProducts() {
         saveMutation={saveMutation}
       />
 
-      {/* Confirmation dialog */}
       {confirmDialog}
     </div>
   );

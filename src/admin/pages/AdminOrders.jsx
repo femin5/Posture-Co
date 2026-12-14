@@ -1,10 +1,11 @@
+
 import { useMemo, useState } from "react";
 import {
   useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { Eye, Search, X } from "lucide-react";
+import { Eye, Search, X, Package } from "lucide-react";
 
 import apiClient from "../../services/apiClient";
 import { dateLabel, money, StatusBadge } from "../utils/adminUtils";
@@ -19,9 +20,6 @@ const statuses = [
   "Shipped",
   "Delivered",
   "Cancelled",
-  "Return Requested",
-  "Returned",
-  "Refunded",
 ];
 
 function normalizeOrderStatus(status) {
@@ -32,50 +30,26 @@ function normalizeOrderStatus(status) {
     .replaceAll("-", " ");
 }
 
-function hasOrderShipped(order) {
-  const status = normalizeOrderStatus(order.status);
-
-  return (
-    Boolean(order.shippedAt) ||
-    [
-      "shipped",
-      "delivered",
-      "return requested",
-      "returned",
-      "refunded",
-    ].includes(status)
-  );
-}
-
 function canTransitionOrderStatus(order, nextStatus) {
   const currentStatus = normalizeOrderStatus(order.status);
   const next = normalizeOrderStatus(nextStatus);
 
   if (currentStatus === next) return true;
 
-  if (hasOrderShipped(order)) {
-    const allowedAfterShipping = {
-      shipped: ["delivered"],
-      delivered: ["return requested"],
-      "return requested": ["returned"],
-      returned: ["refunded"],
-      refunded: [],
-    };
-
-    return (
-      allowedAfterShipping[currentStatus] || []
-    ).includes(next);
+  if (order.shippedAt && next === "cancelled") {
+    return false;
   }
 
   const allowedTransitions = {
     placed: ["confirmed", "cancelled"],
     confirmed: ["processing", "cancelled"],
     processing: ["shipped", "cancelled"],
+    shipped: ["delivered"],
+    delivered: [],
+    cancelled: [],
   };
 
-  return (
-    allowedTransitions[currentStatus] || []
-  ).includes(next);
+  return (allowedTransitions[currentStatus] || []).includes(next);
 }
 
 export default function AdminOrders() {
@@ -101,17 +75,14 @@ export default function AdminOrders() {
       (await apiClient.get("/orders")).data,
   });
 
-  // Update order status and restore inventory when cancelled.
   const updateMutation = useMutation({
     mutationFn: async ({ order, status }) => {
-      // Fetch the latest order before updating.
       const orderResponse = await apiClient.get(
         `/orders/${order.id}`
       );
 
       const latestOrder = orderResponse.data;
 
-      // Validate the requested status transition.
       if (!canTransitionOrderStatus(latestOrder, status)) {
         throw new Error(
           "This status change is not allowed. Please follow the order status workflow."
@@ -131,7 +102,6 @@ export default function AdminOrders() {
       const restored = [];
 
       try {
-        // Restore product quantities if the order is cancelled.
         if (shouldRestoreStock) {
           const totals = new Map();
 
@@ -167,13 +137,11 @@ export default function AdminOrders() {
           }
         }
 
-        // Save the selected status to db.json.
         const updateData = {
           status,
           updatedAt: new Date().toISOString(),
         };
 
-        // Preserve the shipping timestamp.
         if (latestOrder.shippedAt) {
           updateData.shippedAt = latestOrder.shippedAt;
         } else if (nextStatus === "shipped") {
@@ -187,7 +155,6 @@ export default function AdminOrders() {
 
         return response.data;
       } catch (error) {
-        // Roll back stock changes if the update fails.
         for (const product of restored.reverse()) {
           try {
             await apiClient.patch(
@@ -238,7 +205,6 @@ export default function AdminOrders() {
     },
   });
 
-  // Search and filter orders.
   const filtered = useMemo(
     () =>
       [...orders]
@@ -269,7 +235,6 @@ export default function AdminOrders() {
 
   const pagination = usePagination(filtered, 10);
 
-  // Confirm sensitive status changes before updating.
   async function requestStatusChange(order, status) {
     setActionError("");
 
@@ -287,7 +252,6 @@ export default function AdminOrders() {
       return;
     }
 
-    // Confirm cancellation before restoring stock.
     if (
       normalizeOrderStatus(status) === "cancelled" &&
       normalizeOrderStatus(order.status) !== "cancelled"
@@ -300,26 +264,11 @@ export default function AdminOrders() {
       if (!accepted) return;
     }
 
-    // Confirm return and refund status changes.
-    if (
-      ["returned", "refunded"].includes(
-        normalizeOrderStatus(status)
-      )
-    ) {
-      const accepted = await confirm(
-        `Set order #${order.id} to ${status}? This updates the order record only; no payment provider is connected.`,
-        `${status} order?`
-      );
-
-      if (!accepted) return;
-    }
-
     updateMutation.mutate({ order, status });
   }
 
   return (
     <div className="mx-auto max-w-[1450px]">
-      {/* Page heading */}
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#778271]">
           Fulfilment
@@ -334,7 +283,6 @@ export default function AdminOrders() {
         </p>
       </div>
 
-      {/* Search and status filter */}
       <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_210px]">
         <label className="flex h-11 items-center gap-2 rounded-xl border border-[#e2e6de] bg-white px-3 text-[#81887c]">
           <Search size={17} />
@@ -368,7 +316,6 @@ export default function AdminOrders() {
         </select>
       </div>
 
-      {/* Action error */}
       {actionError && (
         <p
           role="alert"
@@ -378,7 +325,6 @@ export default function AdminOrders() {
         </p>
       )}
 
-      {/* Orders table */}
       <div className="overflow-hidden rounded-2xl border border-[#e7eae4] bg-white">
         {isLoading ? (
           <p className="p-10 text-center text-sm text-[#858c80]">
@@ -473,7 +419,6 @@ export default function AdminOrders() {
         )}
       </div>
 
-      {/* Pagination */}
       <Pagination
         page={pagination.page}
         totalPages={pagination.totalPages}
@@ -482,7 +427,6 @@ export default function AdminOrders() {
         onPageChange={pagination.setPage}
       />
 
-      {/* Order details modal */}
       {selectedOrder && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#182019]/50 p-4"
@@ -495,8 +439,7 @@ export default function AdminOrders() {
             }
           }}
         >
-          <section className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
-            {/* Modal heading */}
+          <section className="max-h-[88vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
             <div className="flex items-start justify-between border-b border-[#edf0e9] p-5 sm:p-7">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7a8176]">
@@ -523,8 +466,7 @@ export default function AdminOrders() {
               </button>
             </div>
 
-            {/* Customer and shipping information */}
-            <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-7">
+            <div className="grid grid-cols-1 items-stretch gap-4 px-5 py-5 sm:grid-cols-2 sm:px-7 sm:py-6">
               <div className="rounded-xl bg-[#f7f8f5] p-4">
                 <p className="text-[10px] text-[#858c80]">
                   Customer
@@ -535,7 +477,7 @@ export default function AdminOrders() {
                 </p>
 
                 <p className="mt-1 break-all text-xs text-[#697365]">
-                  {selectedOrder.customer?.email}
+                  {selectedOrder.customer?.email || "—"}
                 </p>
               </div>
 
@@ -556,7 +498,6 @@ export default function AdminOrders() {
               </div>
             </div>
 
-            {/* Ordered products */}
             <div className="px-5 sm:px-7">
               <h3 className="text-sm font-semibold">
                 Ordered products
@@ -572,10 +513,10 @@ export default function AdminOrders() {
                       <img
                         src={item.image}
                         alt={item.name || "Product"}
-                        className="h-14 w-14 rounded-lg bg-[#f4f5f1] object-cover"
+                        className="h-14 w-14 shrink-0 rounded-lg bg-[#f4f5f1] object-cover"
                       />
                     ) : (
-                      <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-[#f4f5f1]">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-[#f4f5f1]">
                         <Package size={20} />
                       </div>
                     )}
@@ -590,7 +531,7 @@ export default function AdminOrders() {
                       </p>
                     </div>
 
-                    <p className="text-xs font-semibold">
+                    <p className="shrink-0 text-xs font-semibold">
                       {money(
                         Number(item.price) *
                           Number(item.quantity)
@@ -601,9 +542,8 @@ export default function AdminOrders() {
               </div>
             </div>
 
-            
-            <div className="grid gap-4 p-5 sm:grid-cols-[1fr_220px] sm:p-7">
-              <div className="rounded-xl border border-[#e7eae4] p-4">
+            <div className="grid grid-cols-1 items-start gap-4 px-5 pb-5 pt-5 sm:grid-cols-[minmax(0,1fr)_236px] sm:px-7 sm:pb-7 sm:pt-6">
+              <div className="min-w-0 rounded-xl border border-[#e7eae4] p-4 sm:p-5">
                 <p className="text-[10px] text-[#858c80]">
                   Shipping / fulfilment status
                 </p>
@@ -615,36 +555,31 @@ export default function AdminOrders() {
                 <label className="mt-4 grid gap-2 text-xs font-medium">
                   Update status
 
-                  <select
-                    value={selectedOrder.status || "Placed"}
-                    disabled={updateMutation.isPending}
-                    onChange={(event) =>
-                      requestStatusChange(
-                        selectedOrder,
-                        event.target.value
-                      )
+            <div className="relative mt-1 w-full">
+              <select
+                value={selectedOrder.status || "Placed"}
+                disabled={updateMutation.isPending}
+                onChange={(event) =>
+                  requestStatusChange(selectedOrder, event.target.value)
+                }
+                className="h-9 w-full rounded-lg border border-[#dfe3da] bg-white px-3 text-xs outline-none focus:border-[#788b6d]"
+              >
+                {statuses.map((status) => (
+                  <option
+                    key={status}
+                    value={status}
+                    disabled={
+                      normalizeOrderStatus(status) !==
+                        normalizeOrderStatus(selectedOrder.status) &&
+                      !canTransitionOrderStatus(selectedOrder, status)
                     }
-                    className="h-11 rounded-lg border border-[#dfe3da] bg-white px-3 text-xs outline-none focus:border-[#788b6d] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {statuses.map((status) => (
-                      <option
-                        key={status}
-                        value={status}
-                        disabled={
-                          normalizeOrderStatus(status) !==
-                            normalizeOrderStatus(
-                              selectedOrder.status
-                            ) &&
-                          !canTransitionOrderStatus(
-                            selectedOrder,
-                            status
-                          )
-                        }
-                      >
-                        {status}
-                      </option>
-                    ))}
-                  </select>
+                    {status}
+                  </option>
+                ))}
+              </select>
+            </div>
+
                 </label>
 
                 {updateMutation.isPending && (
@@ -663,24 +598,36 @@ export default function AdminOrders() {
                 )}
 
                 <p className="mt-3 text-[10px] leading-4 text-[#8a9085]">
-                  Cancelling an order restores its item quantities to
-                  inventory. Return/refund statuses update the order
-                  record only; no payment gateway is connected.
+                  Orders can be cancelled only before shipping. Once an
+                  order is shipped, it can only move to Delivered.
+                  Cancelling an eligible order restores its item quantities
+                  to inventory.
                 </p>
               </div>
 
-              <div className="h-fit rounded-xl bg-[#f7f8f5] p-4">
-                <div className="flex justify-between text-xs text-[#697365]">
+              <div className="h-fit min-w-0 rounded-xl bg-[#f7f8f5] p-4 sm:p-5">
+                <div className="flex justify-between gap-3 text-xs text-[#697365]">
                   <span>Subtotal</span>
-                  <span>{money(selectedOrder.subtotal)}</span>
+                  <span>
+                    {money(
+                      selectedOrder.subtotal ??
+                        (selectedOrder.items || []).reduce(
+                          (sum, item) =>
+                            sum +
+                            Number(item.price || 0) *
+                              Number(item.quantity || 0),
+                          0
+                        )
+                    )}
+                  </span>
                 </div>
 
-                <div className="mt-3 flex justify-between text-xs text-[#697365]">
+                <div className="mt-3 flex justify-between gap-3 text-xs text-[#697365]">
                   <span>Delivery</span>
-                  <span>{money(selectedOrder.delivery)}</span>
+                  <span>{money(selectedOrder.delivery ?? 0)}</span>
                 </div>
 
-                <div className="mt-4 flex justify-between border-t border-[#e3e8df] pt-4 text-sm font-semibold">
+                <div className="mt-4 flex justify-between gap-3 border-t border-[#e3e8df] pt-4 text-sm font-semibold">
                   <span>Total</span>
                   <span>{money(selectedOrder.total)}</span>
                 </div>

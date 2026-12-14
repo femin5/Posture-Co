@@ -44,7 +44,5 @@ export const productSchema = z.object({
     .trim()
     .min(1, "Please upload a product image or enter an image URL."),
 
-  badge: z.string().trim(),
-
   active: z.boolean(),
 });

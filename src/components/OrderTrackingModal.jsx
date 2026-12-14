@@ -1,36 +1,46 @@
+
+import { useEffect } from "react";
 import {
   X,
   Package,
   ShoppingBag,
   CheckCircle2,
-  Circle,
   Truck,
   PackageCheck,
-  RotateCcw,
-  Wallet,
   XCircle,
 } from "lucide-react";
 
-const deliverySteps = [
-  { status: "PLACED", label: "Order Placed", icon: ShoppingBag },
-  { status: "CONFIRMED", label: "Confirmed", icon: CheckCircle2 },
-  { status: "PROCESSING", label: "Processing", icon: Package },
-  { status: "SHIPPED", label: "Shipped", icon: Truck },
-  { status: "DELIVERED", label: "Delivered", icon: PackageCheck },
-];
-
-const returnSteps = [
+const steps = [
   {
-    status: "RETURN REQUESTED",
-    label: "Return Requested",
-    icon: RotateCcw,
+    status: "PLACED",
+    label: "Placed",
+    description: "Your order has been placed successfully.",
+    icon: ShoppingBag,
   },
   {
-    status: "RETURNED",
-    label: "Product Returned",
+    status: "CONFIRMED",
+    label: "Confirmed",
+    description: "Your order has been confirmed.",
+    icon: CheckCircle2,
+  },
+  {
+    status: "PROCESSING",
+    label: "Processing",
+    description: "Your order is being prepared.",
+    icon: Package,
+  },
+  {
+    status: "SHIPPED",
+    label: "Shipped",
+    description: "Your order is on its way.",
+    icon: Truck,
+  },
+  {
+    status: "DELIVERED",
+    label: "Delivered",
+    description: "Your order has been delivered successfully.",
     icon: PackageCheck,
   },
-  { status: "REFUNDED", label: "Refunded", icon: Wallet },
 ];
 
 function normalizeStatus(status) {
@@ -41,62 +51,77 @@ function normalizeStatus(status) {
     .replaceAll("-", " ");
 }
 
+function formatDate(date) {
+  if (!date) return null;
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) return null;
+
+  return parsedDate.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 function OrderTrackingModal({ order, onClose }) {
+  useEffect(() => {
+    function handleEscape(event) {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    }
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [onClose]);
+
   if (!order) return null;
 
-  const status = normalizeStatus(order.status);
-  const isCancelled = status === "CANCELLED";
-
-  const isReturnFlow = returnSteps.some(
-    (step) => step.status === status
-  );
-
-  const steps = isReturnFlow ? returnSteps : deliverySteps;
+  const currentStatus = normalizeStatus(order.status);
+  const isCancelled = currentStatus === "CANCELLED";
 
   const currentIndex = steps.findIndex(
-    (step) => step.status === status
+    (step) => step.status === currentStatus
   );
 
-  const activeIndex = currentIndex === -1 ? 0 : currentIndex;
-
-  // Fill the progress line up to the center of the current step.
-  const progressPercentage =
-    steps.length > 1
-      ? (activeIndex / (steps.length - 1)) * 100
-      : 0;
-
-  // The line starts and ends at the center of the first and last icons.
-  const trackInset = 100 / (steps.length * 2);
+  const isUnknownStatus =
+    currentIndex === -1 && !isCancelled;
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/40 px-4 py-6"
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 px-4 py-5"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
       }}
     >
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="tracking-modal-title"
-        className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto border border-[#e4e2db] bg-white p-5 shadow-xl sm:p-8"
+        aria-labelledby="tracking-title"
+        className="relative w-full max-w-lg border border-[#e4e2db] bg-white shadow-2xl"
       >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start justify-between border-b border-[#eeeeec] px-5 py-5 sm:px-7">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#74776c]">
-              {isReturnFlow ? "Product return" : "Shipment details"}
+              Posture&Co
             </p>
 
             <h2
-              id="tracking-modal-title"
-              className="mt-2 text-xl font-medium tracking-tight text-ink"
+              id="tracking-title"
+              className="mt-2 text-xl font-medium tracking-tight text-[#292c25] sm:text-2xl"
             >
-              {isReturnFlow ? "Return Tracking" : "Track Your Order"}
+              Track your order
             </h2>
 
             <p className="mt-2 text-xs text-[#74776c]">
-              Order #{order.id}
+              Order ID: #{order.id}
             </p>
           </div>
 
@@ -104,168 +129,191 @@ function OrderTrackingModal({ order, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close tracking modal"
-            className="rounded-full p-2 text-[#74776c] transition-colors hover:bg-[#f5f4ef]"
+            className="rounded-full p-2 text-[#74776c] transition-colors hover:bg-[#f5f4ef] hover:text-[#292c25]"
           >
-            <X size={20} />
+            <X size={19} />
           </button>
         </div>
 
-        {/* Current status */}
-        <div className="mt-6 flex items-center justify-between gap-3 border border-[#e4e2db] bg-[#fafaf8] p-4">
-          <div>
-            <p className="text-[10px] uppercase tracking-wider text-[#74776c]">
-              Current status
-            </p>
+        <div className="px-5 pt-6 sm:px-7">
+          <div className="flex items-center gap-4 border border-[#e4e2db] bg-[#fafaf8] p-4">
+            <div
+              className={`flex h-12 w-12 shrink-0 items-center justify-center ${
+                isCancelled
+                  ? "bg-red-50 text-red-600"
+                  : "bg-[#eeefe8] text-[#454a3e]"
+              }`}
+            >
+              {isCancelled ? (
+                <XCircle size={24} strokeWidth={1.5} />
+              ) : (
+                <PackageCheck size={24} strokeWidth={1.5} />
+              )}
+            </div>
 
-            <p className="mt-1 text-sm font-semibold text-[#292c25]">
-              {order.status || "PLACED"}
-            </p>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] uppercase tracking-[0.15em] text-[#74776c]">
+                Current status
+              </p>
+
+              <h3
+                className={`mt-1 text-sm font-semibold ${
+                  isCancelled
+                    ? "text-red-700"
+                    : "text-[#292c25]"
+                }`}
+              >
+                {currentStatus}
+              </h3>
+
+              <p className="mt-1 text-xs leading-5 text-[#74776c]">
+                {isCancelled
+                  ? "This order has been cancelled."
+                  : isUnknownStatus
+                    ? "Tracking progress is currently unavailable."
+                    : steps[currentIndex].description}
+              </p>
+            </div>
           </div>
-
-          {isCancelled && (
-            <XCircle size={22} className="text-red-600" />
-          )}
         </div>
 
-        {/* Cancelled order */}
         {isCancelled ? (
-          <div className="mt-5 border border-red-200 bg-red-50 p-4">
-            <p className="text-sm font-semibold text-red-700">
-              Order Cancelled
-            </p>
+          <div className="px-5 py-7 sm:px-7">
+            <div className="border border-red-200 bg-red-50 p-5 text-center">
+              <XCircle
+                size={30}
+                strokeWidth={1.4}
+                className="mx-auto text-red-600"
+              />
 
-            <p className="mt-1 text-xs leading-5 text-red-600">
-              This order has been cancelled and will not proceed
-              through delivery.
+              <h3 className="mt-3 text-sm font-semibold text-red-800">
+                Order Cancelled
+              </h3>
+
+              <p className="mt-2 text-xs leading-5 text-red-700">
+                Delivery tracking has ended because this order was
+                cancelled.
+              </p>
+            </div>
+          </div>
+        ) : isUnknownStatus ? (
+          <div className="px-5 py-8 sm:px-7">
+            <p className="text-sm leading-6 text-[#74776c]">
+              The saved order status does not match a delivery step.
+              Please check the status in your admin panel.
             </p>
           </div>
         ) : (
           <>
-            {/* Delivery or return progress */}
-            <div className="mt-8">
-              <h3 className="mb-6 text-xs font-semibold uppercase tracking-wider text-[#74776c]">
-                {isReturnFlow
-                  ? "Return progress"
-                  : "Delivery progress"}
-              </h3>
+            <div className="px-5 py-7 sm:px-7">
+              <div className="mt-4 flex items-start">
+                {steps.map((step, index) => {
+                  const completed = index <= currentIndex;
+                  const isCurrent = index === currentIndex;
 
-              <div className="relative w-full">
-                {/* Background progress line */}
-                <div
-                  className="absolute top-[13px] h-[3px] bg-[#e4e2db]"
-                  style={{
-                    left: `${trackInset}%`,
-                    right: `${trackInset}%`,
-                  }}
-                />
+                  return (
+                    <div
+                      key={step.status}
+                      className="flex flex-1 flex-col items-center"
+                    >
+                      <div className="flex w-full items-center">
+                        {index > 0 && (
+                          <div
+                            className={`h-[3px] flex-1 ${
+                              index <= currentIndex
+                                ? "bg-[#596b4c]"
+                                : "bg-[#e4e2db]"
+                            }`}
+                          />
+                        )}
 
-                {/* Green progress line: ends at the current icon's center */}
-                <div
-                  className="absolute top-[13px] h-[3px] bg-[#596b4c] transition-all duration-500"
-                  style={{
-                    left: `${trackInset}%`,
-                    width: `${
-                      ((100 - trackInset * 2) *
-                        progressPercentage) /
-                      100
-                    }%`,
-                  }}
-                />
-
-                {/* Progress steps */}
-                <div className="relative flex w-full items-start">
-                  {steps.map((step, index) => {
-                    const completed = index < activeIndex;
-                    const current = index === activeIndex;
-                    const reached = index <= activeIndex;
-                    const StepIcon = step.icon;
-
-                    return (
-                      <div
-                        key={step.status}
-                        className="flex min-w-0 flex-1 flex-col items-center"
-                      >
-                        {/* Step icon */}
                         <div
-                          className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${
-                            reached
-                              ? "border-[#596b4c] bg-[#596b4c] text-white"
-                              : "border-[#d5d4cc] bg-white text-[#85877f]"
+                          className={`h-3.5 w-3.5 shrink-0 rounded-full border-2 ${
+                            completed
+                              ? "border-[#596b4c] bg-[#596b4c]"
+                              : "border-[#c9c9c1] bg-white"
                           }`}
-                        >
-                          {completed ? (
-                            <CheckCircle2 size={15} />
-                          ) : current ? (
-                            <StepIcon size={15} />
-                          ) : (
-                            <Circle size={13} />
-                          )}
-                        </div>
+                        />
 
-                        {/* Step label */}
-                        <p
-                          className={`mt-3 w-full px-0.5 text-center text-[9px] leading-4 sm:px-1 sm:text-xs ${
-                            current
-                              ? "font-semibold text-[#292c25]"
-                              : completed
-                                ? "text-[#596b4c]"
-                                : "text-[#85877f]"
-                          }`}
-                        >
-                          {step.label}
-                        </p>
-
-                        {/* Current status label */}
-                        {current && (
-                          <span className="mt-1 text-[8px] font-semibold uppercase tracking-wide text-[#596b4c] sm:text-[9px]">
-                            Current
-                          </span>
+                        {index < steps.length - 1 && (
+                          <div
+                            className={`h-[3px] flex-1 ${
+                              index < currentIndex
+                                ? "bg-[#596b4c]"
+                                : "bg-[#e4e2db]"
+                            }`}
+                          />
                         )}
                       </div>
-                    );
-                  })}
+
+                      <p
+                        className={`mt-3 text-center text-[9px] sm:text-xs ${
+                          isCurrent
+                            ? "font-semibold text-[#292c25]"
+                            : completed
+                              ? "text-[#596b4c]"
+                              : "text-[#74776c]"
+                        }`}
+                      >
+                        {step.label}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-7 flex gap-3 border border-[#e4e2db] p-4">
+                {(() => {
+                  const CurrentIcon = steps[currentIndex].icon;
+
+                  return (
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#eeefe8] text-[#454a3e]">
+                      <CurrentIcon size={19} strokeWidth={1.5} />
+                    </div>
+                  );
+                })()}
+
+                <div>
+                  <p className="text-sm font-semibold text-[#292c25]">
+                    {steps[currentIndex].label}
+                  </p>
+
+                  <p className="mt-1 text-xs leading-5 text-[#74776c]">
+                    {steps[currentIndex].description}
+                  </p>
+
+                  {currentIndex === 0 &&
+                    formatDate(order.createdAt) && (
+                      <p className="mt-2 text-[10px] text-[#85877f]">
+                        Ordered on {formatDate(order.createdAt)}
+                      </p>
+                    )}
                 </div>
               </div>
             </div>
 
-            {/* Items in this order */}
-            <div className="mt-8 border-t border-[#eeeeec] pt-5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#74776c]">
-                Order items
+            <div className="border-t border-[#eeeeec] bg-[#fafaf8] px-5 py-5 sm:px-7">
+              <h3 className="text-xs font-semibold text-[#292c25]">
+                Order summary
               </h3>
 
-              <div className="mt-4 space-y-4">
+              <div className="mt-4 space-y-3">
                 {(order.items || []).map((item, index) => (
                   <div
-                    key={`${order.id}-${item.productId}-${index}`}
-                    className="flex items-center gap-3"
+                    key={`${item.productId}-${index}`}
+                    className="flex items-center justify-between gap-4"
                   >
-                    {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.name || "Product"}
-                        className="h-14 w-14 shrink-0 border border-[#eeeeec] bg-[#fafaf8] object-contain p-1.5"
-                      />
-                    ) : (
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center border border-[#eeeeec]">
-                        <Package
-                          size={20}
-                          className="text-[#85877f]"
-                        />
-                      </div>
-                    )}
-
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-[#292c25]">
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-medium text-[#292c25]">
                         {item.name}
                       </p>
 
-                      <p className="mt-1 text-xs text-[#74776c]">
+                      <p className="mt-1 text-[10px] text-[#74776c]">
                         Quantity: {item.quantity}
                       </p>
                     </div>
 
-                    <p className="shrink-0 text-sm font-medium text-[#292c25]">
+                    <p className="shrink-0 text-xs font-medium text-[#292c25]">
                       ₹
                       {(
                         Number(item.price || 0) *
@@ -275,28 +323,28 @@ function OrderTrackingModal({ order, onClose }) {
                   </div>
                 ))}
               </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-[#e4e2db] pt-4">
+                <span className="text-xs text-[#74776c]">
+                  Total amount
+                </span>
+
+                <span className="text-base font-semibold text-[#292c25]">
+                  ₹
+                  {Number(order.total || 0).toLocaleString("en-IN")}
+                </span>
+              </div>
             </div>
           </>
         )}
 
-        {/* Footer */}
-        <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#eeeeec] pt-5">
-          <div>
-            <p className="text-[10px] uppercase tracking-wider text-[#74776c]">
-              Total amount
-            </p>
-
-            <p className="mt-1 text-lg font-medium text-[#292c25]">
-              ₹{Number(order.total || 0).toLocaleString("en-IN")}
-            </p>
-          </div>
-
+        <div className="border-t border-[#eeeeec] px-5 py-4 sm:px-7">
           <button
             type="button"
             onClick={onClose}
-            className="h-10 bg-[#292c25] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#44483e]"
+            className="h-11 w-full bg-[#292c25] text-xs font-semibold text-white transition-colors hover:bg-[#44483e]"
           >
-            Close
+            Close tracking
           </button>
         </div>
       </div>

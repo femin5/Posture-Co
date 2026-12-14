@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   useQuery,
@@ -11,14 +12,12 @@ import {
   X,
   XCircle,
   LoaderCircle,
-  RotateCcw,
 } from "lucide-react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import ReturnModal from "../components/ReturnModal";
 import apiClient from "../services/apiClient";
 import OrderTracking from "../components/OrderTrackingModal";
 
@@ -27,13 +26,9 @@ function Orders() {
   const queryClient = useQueryClient();
 
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [selectedReturnOrder, setSelectedReturnOrder] =
-    useState(null);
-
   const [cancelError, setCancelError] = useState("");
-  const [returnError, setReturnError] = useState("");
-  const [returnMessage, setReturnMessage] = useState("");
   const [trackingOrderId, setTrackingOrderId] = useState(null);
+
 
   const {
     data: orders = [],
@@ -64,7 +59,7 @@ function Orders() {
     enabled: Boolean(user?.id),
   });
 
-  // Check whether an order can be cancelled.
+
   function canCancelOrder(status) {
     const currentStatus = String(status || "PLACED")
       .trim()
@@ -75,7 +70,6 @@ function Orders() {
     );
   }
 
-  // Cancel an order and restore product stock.
   const cancelOrderMutation = useMutation({
     mutationFn: async (order) => {
       const updatedProducts = [];
@@ -136,6 +130,7 @@ function Orders() {
           );
         }
 
+      
         const productsToRestore = await Promise.all(
           Array.from(
             quantitiesByProductId.entries()
@@ -164,7 +159,7 @@ function Orders() {
           })
         );
 
-        // Restore the quantities to product stock.
+   
         for (const product of productsToRestore) {
           const newStock =
             product.previousStock + product.quantity;
@@ -182,7 +177,7 @@ function Orders() {
           });
         }
 
-        // Update the order status.
+
         const cancellationResponse =
           await apiClient.patch(
             `/orders/${latestOrder.id}`,
@@ -193,7 +188,7 @@ function Orders() {
 
         return cancellationResponse.data;
       } catch (error) {
-        // Roll back stock changes if cancellation fails.
+    
         for (
           const product of [...updatedProducts].reverse()
         ) {
@@ -228,11 +223,9 @@ function Orders() {
             user?.email,
           ],
         }),
-
         queryClient.invalidateQueries({
           queryKey: ["products"],
         }),
-
         queryClient.invalidateQueries({
           queryKey: ["product"],
         }),
@@ -247,88 +240,11 @@ function Orders() {
     },
   });
 
-  // Request a return for a delivered order.
-  const returnOrderMutation = useMutation({
-    mutationFn: async (order) => {
-      // Fetch the latest order before updating it.
-      const response = await apiClient.get(
-        `/orders/${order.id}`
-      );
-
-      const latestOrder = response.data;
-
-      // Check that the order belongs to the current user.
-      if (
-        String(latestOrder.userId) !==
-        String(user?.id)
-      ) {
-        throw new Error(
-          "You are not authorized to return this order."
-        );
-      }
-
-      const currentStatus = String(
-        latestOrder.status || ""
-      )
-        .trim()
-        .toUpperCase();
-
-      // Only delivered orders can be returned.
-      if (currentStatus !== "DELIVERED") {
-        throw new Error(
-          "Only delivered orders can be returned."
-        );
-      }
-
-      // Save the return request in db.json.
-      const returnResponse = await apiClient.patch(
-        `/orders/${latestOrder.id}`,
-        {
-          status: "Return Requested",
-          returnRequestedAt: new Date().toISOString(),
-        }
-      );
-
-      return returnResponse.data;
-    },
-
-    onSuccess: async () => {
-      setReturnError("");
-
-      setReturnMessage(
-        "Your return request has been submitted."
-      );
-
-      // Close the return modal.
-      setSelectedReturnOrder(null);
-
-      // Refresh the customer's orders.
-      await queryClient.invalidateQueries({
-        queryKey: [
-          "orders",
-          user?.id,
-          user?.email,
-        ],
-      });
-    },
-
-    onError: (error) => {
-      setReturnMessage("");
-
-      setReturnError(
-        error.message ||
-          "Unable to request a return. Please try again."
-      );
-    },
-  });
-
-  // Open the cancellation modal.
   function openCancelModal(order) {
     setCancelError("");
     setSelectedOrder(order);
   }
 
-  // Close the cancellation modal.
   function closeCancelModal() {
     if (cancelOrderMutation.isPending) return;
 
@@ -336,7 +252,6 @@ function Orders() {
     setCancelError("");
   }
 
-  // Confirm cancellation.
   function confirmCancellation() {
     if (
       !selectedOrder ||
@@ -354,37 +269,6 @@ function Orders() {
     }
 
     cancelOrderMutation.mutate(selectedOrder);
-  }
-
-  // Open the return modal.
-  function openReturnModal(order) {
-    setReturnError("");
-    setReturnMessage("");
-    setSelectedReturnOrder(order);
-  }
-
-  // Close the return modal.
-  function closeReturnModal() {
-    if (returnOrderMutation.isPending) return;
-
-    setSelectedReturnOrder(null);
-    setReturnError("");
-  }
-
-  // Confirm the return request.
-  function confirmReturn() {
-    if (
-      !selectedReturnOrder ||
-      returnOrderMutation.isPending
-    ) {
-      return;
-    }
-
-    setReturnError("");
-
-    returnOrderMutation.mutate(
-      selectedReturnOrder
-    );
   }
 
   return (
@@ -415,14 +299,12 @@ function Orders() {
             </p>
           </div>
 
-          {/* Loading state */}
           {isLoading && (
             <p className="py-12 text-center text-sm text-[#74776c]">
               Loading your orders...
             </p>
           )}
 
-          {/* Error state */}
           {isError && (
             <div className="mt-6 border border-[#e4e2db] p-6 text-center">
               <p className="text-sm text-red-700">
@@ -431,7 +313,6 @@ function Orders() {
             </div>
           )}
 
-          {/* Empty state */}
           {!isLoading &&
             !isError &&
             orders.length === 0 && (
@@ -460,16 +341,13 @@ function Orders() {
               </div>
             )}
 
-          {/* Order list */}
           {!isLoading &&
             !isError &&
             orders.length > 0 && (
               <div className="mt-6 space-y-3">
                 <p className="text-xs text-[#74776c]">
                   {orders.length}{" "}
-                  {orders.length === 1
-                    ? "order"
-                    : "orders"}
+                  {orders.length === 1 ? "order" : "orders"}
                 </p>
 
                 {orders.map((order) => {
@@ -485,21 +363,11 @@ function Orders() {
                   const isCancelled =
                     normalizedStatus === "CANCELLED";
 
-                  const canRequestReturn =
-                    normalizedStatus === "DELIVERED";
-
-                  const returnAlreadyRequested =
-                    normalizedStatus ===
-                      "RETURN REQUESTED" ||
-                    normalizedStatus ===
-                      "RETURN_REQUESTED";
-
                   return (
                     <article
                       key={order.id}
                       className="border border-[#e4e2db] p-3 sm:p-4"
                     >
-                      {/* Order information */}
                       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eeeeec] pb-3">
                         <div>
                           <p className="text-[10px] uppercase tracking-[0.15em] text-[#85877f]">
@@ -537,7 +405,6 @@ function Orders() {
                         </span>
                       </div>
 
-                      {/* Ordered products */}
                       <div className="space-y-2 py-3">
                         {(order.items || []).map(
                           (item, index) => (
@@ -582,7 +449,6 @@ function Orders() {
                         )}
                       </div>
 
-                      {/* Order total */}
                       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eeeeec] pt-3">
                         <div>
                           <p className="text-[10px] uppercase tracking-[0.15em] text-[#85877f]">
@@ -602,9 +468,7 @@ function Orders() {
                         </p>
                       </div>
 
-                      {/* Order actions */}
                       <div className="mt-3 flex flex-wrap justify-end gap-2 border-t border-[#eeeeec] pt-3">
-                        {/* Track Order button */}
                         <button
                           type="button"
                           onClick={() =>
@@ -616,7 +480,6 @@ function Orders() {
                           Track Order
                         </button>
 
-                        {/* Cancel Order button */}
                         {orderCanBeCancelled && (
                           <button
                             type="button"
@@ -629,34 +492,8 @@ function Orders() {
                             Cancel order
                           </button>
                         )}
-
-                        {/* Return Product button */}
-                        {canRequestReturn && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              openReturnModal(order)
-                            }
-                            disabled={
-                              returnOrderMutation.isPending
-                            }
-                            className="inline-flex h-9 items-center justify-center gap-2 border border-[#e4e2db] px-3 text-xs font-semibold text-[#292c25] transition-colors hover:bg-[#f5f4ef] disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            <RotateCcw size={15} />
-                            Return product
-                          </button>
-                        )}
                       </div>
 
-                      {/* Return status */}
-                      {returnAlreadyRequested && (
-                        <p className="mt-3 border-t border-[#eeeeec] pt-3 text-xs text-[#55594f]">
-                          Your return request has been submitted
-                          and is awaiting review.
-                        </p>
-                      )}
-
-                      {/* Cancellation status */}
                       {isCancelled && (
                         <p className="mt-3 border-t border-[#eeeeec] pt-3 text-xs text-red-700">
                           This order has been cancelled.
@@ -672,7 +509,7 @@ function Orders() {
 
       <Footer />
 
-      {/* Cancellation confirmation modal */}
+   
       {selectedOrder && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-5 py-6"
@@ -721,6 +558,7 @@ function Orders() {
               <span className="font-semibold text-ink">
                 #{selectedOrder.id}
               </span>
+              ?
             </p>
 
             {cancelError && (
@@ -765,14 +603,6 @@ function Orders() {
         </div>
       )}
 
-      {/* Reusable return confirmation modal */}
-      <ReturnModal
-        order={selectedReturnOrder}
-        onClose={closeReturnModal}
-        onConfirm={confirmReturn}
-        isLoading={returnOrderMutation.isPending}
-        error={returnError}
-      />
 
       {trackingOrderId !== null && (
         <OrderTracking

@@ -1,10 +1,12 @@
 
 import { useState } from "react";
-import { Star } from "lucide-react";
+import { Star, MessageSquare } from "lucide-react";
 import { useProductReviews } from "../hooks/useProductReviews";
 import useAuth from "../hooks/useAuth";
 
 function ProductReviews({ productId }) {
+  const { user, isAuthenticated } = useAuth();
+
   const {
     reviews,
     isLoading,
@@ -13,9 +15,11 @@ function ProductReviews({ productId }) {
     createReview,
     isCreating,
     createError,
-  } = useProductReviews(productId);
-
-  const { user, isAuthenticated } = useAuth();
+    canReview,
+    isCheckingEligibility,
+    eligibilityError,
+    hasOrdersError,
+  } = useProductReviews(productId, user?.id);
 
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
@@ -23,7 +27,7 @@ function ProductReviews({ productId }) {
 
   const averageRating = reviews.length
     ? reviews.reduce(
-        (total, review) => total + Number(review.rating),
+        (total, review) => total + Number(review.rating || 0),
         0
       ) / reviews.length
     : 0;
@@ -31,6 +35,20 @@ function ProductReviews({ productId }) {
   const hasReviewed = reviews.some(
     (review) => String(review.userId) === String(user?.id)
   );
+
+  const formatDate = (date) => {
+    if (!date) return "";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) return "";
+
+    return parsedDate.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -43,6 +61,25 @@ function ProductReviews({ productId }) {
 
     if (hasReviewed) {
       setMessage("You have already reviewed this product.");
+      return;
+    }
+
+    if (isCheckingEligibility) {
+      setMessage("Checking your order delivery status. Please wait.");
+      return;
+    }
+
+    if (hasOrdersError) {
+      setMessage(
+        "Unable to verify your orders. Please try again later."
+      );
+      return;
+    }
+
+    if (!canReview) {
+      setMessage(
+        "You can review this product only after it has been delivered."
+      );
       return;
     }
 
@@ -68,8 +105,11 @@ function ProductReviews({ productId }) {
       setRating(0);
       setComment("");
       setMessage("Thank you! Your review has been submitted.");
-    } catch {
-      setMessage("Unable to submit your review. Please try again.");
+    } catch (submitError) {
+      setMessage(
+        submitError?.message ||
+          "Unable to submit your review. Please try again."
+      );
     }
   };
 
@@ -85,7 +125,10 @@ function ProductReviews({ productId }) {
         </h2>
 
         <div className="mt-3 flex items-center gap-2 text-sm">
-          <Star size={17} className="fill-amber-400 text-amber-400" />
+          <Star
+            size={17}
+            className="fill-amber-400 text-amber-400"
+          />
 
           <span className="font-medium">
             {reviews.length ? averageRating.toFixed(1) : "No ratings yet"}
@@ -98,7 +141,9 @@ function ProductReviews({ productId }) {
       </div>
 
       {isLoading && (
-        <p className="text-sm text-[#73766d]">Loading reviews...</p>
+        <p className="text-sm text-[#73766d]">
+          Loading reviews...
+        </p>
       )}
 
       {isError && (
@@ -115,45 +160,73 @@ function ProductReviews({ productId }) {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_0.8fr]">
         <div className="space-y-6">
-          {reviews.map((review) => (
-            <article
-              key={review.id}
-              className="border-b border-line pb-5"
-            >
-              <div className="flex items-center justify-between gap-4">
-                <p className="m-0 text-sm font-medium">
-                  {review.username || "Customer"}
-                </p>
+          {!isLoading &&
+            !isError &&
+            reviews.map((review) => (
+              <article
+                key={review.id}
+                className="border-b border-line pb-5"
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <p className="m-0 text-sm font-medium">
+                    {review.username || "Customer"}
+                  </p>
 
-                <div
-                  className="flex gap-1"
-                  aria-label={`${review.rating} out of 5 stars`}
-                >
-                  {Array.from({ length: 5 }, (_, index) => (
-                    <Star
-                      key={index}
-                      size={14}
-                      className={
-                        index < Number(review.rating)
-                          ? "fill-amber-400 text-amber-400"
-                          : "text-[#d4d4ce]"
-                      }
-                    />
-                  ))}
+                  <div
+                    className="flex gap-1"
+                    aria-label={`${review.rating} out of 5 stars`}
+                  >
+                    {Array.from({ length: 5 }, (_, index) => (
+                      <Star
+                        key={index}
+                        size={14}
+                        className={
+                          index < Number(review.rating)
+                            ? "fill-amber-400 text-amber-400"
+                            : "text-[#d4d4ce]"
+                        }
+                      />
+                    ))}
+                  </div>
                 </div>
-              </div>
 
-              <p className="mb-0 mt-3 whitespace-pre-wrap text-sm leading-7 text-[#6e7168]">
-                {review.comment}
-              </p>
-
-              {review.createdAt && (
-                <p className="mb-0 mt-3 text-[10px] text-[#73766d]">
-                  {new Date(review.createdAt).toLocaleDateString()}
+                <p className="mb-0 mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-[#6e7168]">
+                  {review.comment}
                 </p>
-              )}
-            </article>
-          ))}
+
+                {review.createdAt && (
+                  <p className="mb-0 mt-3 text-[10px] text-[#73766d]">
+                    {formatDate(review.createdAt)}
+                  </p>
+                )}
+
+                {review.adminReply && (
+                  <div className="mt-5 border-l-2 border-green bg-[#f7f8f4] p-4 sm:p-5">
+                    <div className="mb-3 flex items-center gap-2">
+                      <MessageSquare
+                        size={15}
+                        className="shrink-0 text-green"
+                      />
+
+                      <p className="m-0 text-[10px] font-semibold uppercase tracking-[0.12em] text-green">
+                        Response from{" "}
+                        {review.adminReplyBy || "Posture&Co Support"}
+                      </p>
+                    </div>
+
+                    <p className="m-0 whitespace-pre-wrap break-words text-sm leading-7 text-[#555950]">
+                      {review.adminReply}
+                    </p>
+
+                    {review.adminReplyAt && (
+                      <p className="mb-0 mt-3 text-[10px] text-[#73766d]">
+                        {formatDate(review.adminReplyAt)}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </article>
+            ))}
         </div>
 
         <div className="h-fit border border-line p-5 sm:p-7">
@@ -161,9 +234,28 @@ function ProductReviews({ productId }) {
             Share your experience
           </h3>
 
-          {hasReviewed ? (
+          {!isAuthenticated ? (
+            <p className="mb-0 mt-4 text-sm text-[#73766d]">
+              Please sign in and purchase this product to leave a review
+              after delivery.
+            </p>
+          ) : hasReviewed ? (
             <p className="mb-0 mt-4 text-sm text-[#73766d]">
               You have already reviewed this product.
+            </p>
+          ) : isCheckingEligibility ? (
+            <p className="mb-0 mt-4 text-sm text-[#73766d]">
+              Checking your order and delivery status...
+            </p>
+          ) : hasOrdersError ? (
+            <p role="alert" className="mb-0 mt-4 text-sm text-red-600">
+              {eligibilityError?.message ||
+                "Unable to verify your orders. Please try again later."}
+            </p>
+          ) : !canReview ? (
+            <p className="mb-0 mt-4 text-sm leading-6 text-[#73766d]">
+              You can review this product after you purchase it and its
+              order status becomes Delivered.
             </p>
           ) : (
             <form onSubmit={handleSubmit} className="mt-5 space-y-5">

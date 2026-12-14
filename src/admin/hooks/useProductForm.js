@@ -24,7 +24,18 @@ export function useProductForm(initialForm) {
   }
 
   function validateForm() {
-    const result = productSchema.safeParse(form);
+    const formData = {
+      ...form,
+      name: String(form.name ?? ""),
+      category: String(form.category ?? ""),
+      price: form.price,
+      stock: form.stock,
+      description: String(form.description ?? ""),
+      image: String(form.image ?? ""),
+      active: Boolean(form.active),
+    };
+
+    const result = productSchema.safeParse(formData);
 
     if (!result.success) {
       const errors = {};
@@ -46,7 +57,7 @@ export function useProductForm(initialForm) {
   }
 
   function resetForm(nextForm = initialForm) {
-    setForm(nextForm);
+    setForm({ ...nextForm });
     setFieldErrors({});
     setError("");
   }

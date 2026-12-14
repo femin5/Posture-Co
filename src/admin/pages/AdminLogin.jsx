@@ -122,7 +122,7 @@ function AdminLogin() {
                 value={form.email}
                 onChange={handleChange}
                 autoComplete="username"
-                placeholder="admin@postureco.com"
+                placeholder="Enter admin email"
                 aria-invalid={Boolean(errors.email)}
                 className={`h-12 w-full border ${
                   errors.email

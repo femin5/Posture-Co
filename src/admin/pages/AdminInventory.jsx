@@ -34,7 +34,7 @@ export default function AdminInventory() {
     [products, search]
   );
 
-  // Pagination: 10 products per page
+  
   const pagination = usePagination(filtered, 10);
 
   const low = products.filter(
@@ -97,9 +97,7 @@ export default function AdminInventory() {
           <div>
             <p className="text-xs text-[#7b8276]">Low stock</p>
             <p className="mt-1 text-2xl font-semibold">{low}</p>
-            <p className="mt-1 text-[10px] text-[#9a7540]">
-              1–5 units remaining
-            </p>
+            
           </div>
         </article>
 
@@ -111,9 +109,7 @@ export default function AdminInventory() {
           <div>
             <p className="text-xs text-[#7b8276]">Out of stock</p>
             <p className="mt-1 text-2xl font-semibold">{out}</p>
-            <p className="mt-1 text-[10px] text-[#b45d55]">
-              0 units remaining
-            </p>
+            
           </div>
         </article>
       </section>

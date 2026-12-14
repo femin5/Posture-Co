@@ -1,11 +1,12 @@
 
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Star } from "lucide-react";
 import { useState } from "react";
-import {Link,useNavigate,useParams} from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import { useProducts } from "../hooks/useProduct";
 import useCart from "../hooks/useCart";
+import { useProductReviews } from "../hooks/useProductReviews";
 import { formatPrice } from "../utils/formatPrice";
 import ProductReviews from "../components/ProductReviews";
 
@@ -24,9 +25,21 @@ function ProductDetails() {
   const product = products.find(
     (item) => String(item.id) === id
   );
+
   const featuredProducts = products
-  .filter((item) => String(item.id) !== String(product?.id))
-  .slice(0, 4);
+    .filter((item) => String(item.id) !== String(product?.id))
+    .slice(0, 4);
+
+  const { reviews = [] } = useProductReviews(product?.id);
+
+  const averageRating =
+    reviews.length > 0
+      ? reviews.reduce(
+          (total, review) => total + Number(review.rating || 0),
+          0
+        ) / reviews.length
+      : 0;
+
   const stock = Number(product?.stock);
 
   const isOutOfStock =
@@ -146,9 +159,37 @@ function ProductDetails() {
               {product.name}
             </h1>
 
-            <p className="mb-0 mt-[18px] text-[15px]">
-              {formatPrice(product.price)}
-            </p>
+            <div className="mb-0 mt-[18px] flex flex-wrap items-center gap-3">
+              <p className="m-0 text-[15px]">
+                {formatPrice(product.price)}
+              </p>
+
+              {reviews.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex items-center gap-0.5">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star
+                        key={star}
+                        size={14}
+                        className={
+                          star <= Math.round(averageRating)
+                            ? "fill-yellow-400 text-yellow-400"
+                            : "text-gray-300"
+                        }
+                      />
+                    ))}
+                  </div>
+
+                  <span className="text-sm font-medium text-[#292c25]">
+                    {averageRating.toFixed(1)}
+                  </span>
+
+                  <span className="text-xs text-[#74776c]">
+                    ({reviews.length})
+                  </span>
+                </div>
+              )}
+            </div>
 
             <p className="mb-[27px] mt-5 text-xs leading-[1.9] text-[#6e7168]">
               {product.description}
@@ -170,7 +211,6 @@ function ProductDetails() {
                   : `${stock} available`}
             </p>
 
-            
             <div className="mb-5">
               <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6e7168]">
                 Quantity
@@ -197,9 +237,7 @@ function ProductDetails() {
                 <button
                   type="button"
                   onClick={increaseQuantity}
-                  disabled={
-                    isOutOfStock || quantity >= stock
-                  }
+                  disabled={isOutOfStock || quantity >= stock}
                   aria-label="Increase quantity"
                   className="flex h-full w-11 items-center justify-center text-lg transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -208,15 +246,12 @@ function ProductDetails() {
               </div>
             </div>
 
-            
             <div className="grid gap-3">
               <button
                 type="button"
-                disabled={
-                  isOutOfStock || isInvalidQuantity
-                }
+                disabled={isOutOfStock || isInvalidQuantity}
                 onClick={handleAddToCart}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-[25px] rounded-sm bg-green border-green px-5 text-[11px] font-semibold text-black"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-[25px] rounded-sm border-green bg-green px-5 text-[11px] font-semibold text-black"
               >
                 Add to bag
                 <ArrowRight size={17} />
@@ -224,9 +259,7 @@ function ProductDetails() {
 
               <button
                 type="button"
-                disabled={
-                  isOutOfStock || isInvalidQuantity
-                }
+                disabled={isOutOfStock || isInvalidQuantity}
                 onClick={handleBuyNow}
                 className="inline-flex min-h-12 w-full items-center justify-center gap-[25px] rounded-sm border border-green px-5 text-[11px] font-semibold text-green transition-colors hover:bg-green hover:text-black"
               >
@@ -253,66 +286,66 @@ function ProductDetails() {
             </div>
           </div>
         </div>
-          
-<ProductReviews productId={product.id} />
-{featuredProducts.length > 0 && (
-  <section className="mt-20 border-t border-line pt-12 sm:mt-24 sm:pt-16">
-    <div className="mb-8 flex items-end justify-between gap-4">
-      <div>
-        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#74776c]">
-          Discover more
-        </p>
 
-        <h2 className="m-0 font-display text-[32px] font-medium leading-tight tracking-[-0.04em] sm:text-[40px]">
-          Featured products
-        </h2>
-      </div>
+        <ProductReviews productId={product.id} />
 
-      <Link
-        to="/products"
-        className="inline-flex shrink-0 items-center gap-2 text-[10px] font-semibold text-[#6e7168] transition-colors hover:text-black"
-      >
-        View all <ArrowRight size={15} />
-      </Link>
-    </div>
+        {featuredProducts.length > 0 && (
+          <section className="mt-20 border-t border-line pt-12 sm:mt-24 sm:pt-16">
+            <div className="mb-8 flex items-end justify-between gap-4">
+              <div>
+                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#74776c]">
+                  Discover more
+                </p>
 
-    <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4">
-      {featuredProducts.map((item) => (
-        <Link
-          key={item.id}
-          to={`/products/${item.id}`}
-          className="group min-w-0"
-        >
-          <div className="aspect-[4/5] overflow-hidden bg-cream">
-            <img
-              src={item.image}
-              alt={item.name}
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-            />
-          </div>
+                <h2 className="m-0 font-display text-[32px] font-medium leading-tight tracking-[-0.04em] sm:text-[40px]">
+                  Featured products
+                </h2>
+              </div>
 
-          <div className="mt-4 flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="mb-1 text-[10px] uppercase tracking-[0.12em] text-[#74776c]">
-                {item.category}
-              </p>
-
-              <h3 className="m-0 text-sm font-medium text-ink transition-colors group-hover:text-[#65705b]">
-                {item.name}
-              </h3>
+              <Link
+                to="/products"
+                className="inline-flex shrink-0 items-center gap-2 text-[10px] font-semibold text-[#6e7168] transition-colors hover:text-black"
+              >
+                View all <ArrowRight size={15} />
+              </Link>
             </div>
 
-            <span className="shrink-0 text-xs text-ink">
-              {formatPrice(item.price)}
-            </span>
-          </div>
-        </Link>
-      ))}
-    </div>
-  </section>
-)}
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4">
+              {featuredProducts.map((item) => (
+                <Link
+                  key={item.id}
+                  to={`/products/${item.id}`}
+                  className="group min-w-0"
+                >
+                  <div className="aspect-[4/5] overflow-hidden bg-cream">
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                  </div>
 
+                  <div className="mt-4 flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="mb-1 text-[10px] uppercase tracking-[0.12em] text-[#74776c]">
+                        {item.category}
+                      </p>
+
+                      <h3 className="m-0 text-sm font-medium text-ink transition-colors group-hover:text-[#65705b]">
+                        {item.name}
+                      </h3>
+                    </div>
+
+                    <span className="shrink-0 text-xs text-ink">
+                      {formatPrice(item.price)}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       <Footer />

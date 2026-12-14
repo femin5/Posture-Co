@@ -9,8 +9,6 @@ export default function ProductFormModal({
   updateForm,
   fieldErrors,
   error,
-  imageError,
-  handleImage,
   handleSubmit,
   saveMutation,
 }) {
@@ -46,9 +44,7 @@ export default function ProductFormModal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#182019]/50 p-4"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
+        if (event.target === event.currentTarget) onClose();
       }}
     >
       <section className="my-6 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
@@ -108,16 +104,13 @@ export default function ProductFormModal({
                     : "border-[#dfe3da]"
                 } bg-white px-3 text-sm outline-none focus:border-[#788b6d]`}
               >
-                {[
-                  "Chairs",
-                  "Desks",
-                  "Work Pods",
-                  "Accessories",
-                ].map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
+                {["Chairs", "Desks", "Work Pods", "Accessories"].map(
+                  (category) => (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  )
+                )}
               </select>
 
               <FieldError name="category" />
@@ -176,19 +169,6 @@ export default function ProductFormModal({
             <FieldError name="description" />
           </label>
 
-          <label className="grid content-start gap-2 text-xs font-medium">
-            Badge (optional)
-
-            <input
-              name="badge"
-              value={form.badge}
-              onChange={updateForm}
-              className={inputClass("badge")}
-              placeholder="Enter a badge, e.g. Bestseller"
-            />
-          </label>
-
-          {/* Product image and preview */}
           <div className="grid gap-4 sm:grid-cols-[140px_minmax(0,1fr)]">
             <div
               className={`flex h-32 items-center justify-center overflow-hidden rounded-xl border border-dashed ${
@@ -204,28 +184,13 @@ export default function ProductFormModal({
                   className="h-full w-full object-contain"
                 />
               ) : (
-                <ImagePlus
-                  size={25}
-                  className="text-[#929a8b]"
-                />
+                <ImagePlus size={25} className="text-[#929a8b]" />
               )}
             </div>
 
-            <div className="flex flex-col justify-center gap-3">
-              <label className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-[#dfe3da] px-4 py-2.5 text-xs font-semibold hover:bg-[#f7f8f5]">
-                <ImagePlus size={15} />
-                Upload image
-
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImage}
-                  className="hidden"
-                />
-              </label>
-
-              <label className="grid gap-1 text-[10px] text-[#7c8377]">
-                Or paste an image URL
+            <div className="flex flex-col justify-center gap-2">
+              <label className="grid gap-2 text-xs font-medium">
+                Product image URL
 
                 <input
                   name="image"
@@ -241,21 +206,15 @@ export default function ProductFormModal({
                       ? "border-red-500"
                       : "border-[#dfe3da]"
                   } px-3 text-xs text-[#20251f] outline-none focus:border-[#788b6d]`}
-                  placeholder="Enter the image URL"
+                  placeholder="/images/products/OfficeChair.png"
                 />
               </label>
 
               <FieldError name="image" />
 
               <p className="text-[10px] leading-4 text-[#8a9085]">
-                Use small images (max 1.5 MB).
+                Enter an image path from your public folder.
               </p>
-
-              {imageError && (
-                <p className="text-xs text-red-600" role="alert">
-                  {imageError}
-                </p>
-              )}
             </div>
           </div>
 

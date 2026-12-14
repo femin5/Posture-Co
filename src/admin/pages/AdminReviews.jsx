@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+
+import { useEffect, useMemo, useState } from "react";
 import {
   useMutation,
   useQuery,
@@ -11,6 +12,8 @@ import {
   Trash2,
   LoaderCircle,
   AlertCircle,
+  Send,
+  X,
 } from "lucide-react";
 
 import apiClient from "../../services/apiClient";
@@ -23,8 +26,21 @@ export default function AdminReviews() {
   const [search, setSearch] = useState("");
   const [ratingFilter, setRatingFilter] = useState("all");
   const [actionError, setActionError] = useState("");
+  const [actionMessage, setActionMessage] = useState("");
+  const [selectedReview, setSelectedReview] = useState(null);
+  const [replyDraft, setReplyDraft] = useState("");
+  const [deletingReviewId, setDeletingReviewId] = useState(null);
 
-  // Fetch all customer reviews
+  useEffect(() => {
+    if (!actionMessage) return;
+
+    const timeoutId = setTimeout(() => {
+      setActionMessage("");
+    }, 3000);
+
+    return () => clearTimeout(timeoutId);
+  }, [actionMessage]);
+
   const {
     data: reviews = [],
     isLoading,
@@ -38,10 +54,7 @@ export default function AdminReviews() {
     },
   });
 
-  // Fetch products to display their names
-  const {
-    data: products = [],
-  } = useQuery({
+  const { data: products = [] } = useQuery({
     queryKey: ["admin-review-products"],
     queryFn: async () => {
       const response = await apiClient.get("/products");
@@ -49,59 +62,157 @@ export default function AdminReviews() {
     },
   });
 
-  // Delete a review
   const deleteMutation = useMutation({
     mutationFn: async (reviewId) => {
       await apiClient.delete(`/reviews/${reviewId}`);
       return reviewId;
     },
+
     onSuccess: async () => {
       setActionError("");
+      setActionMessage("Review deleted successfully.");
 
-      await queryClient.invalidateQueries({
-        queryKey: ["admin-reviews"],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["admin-reviews"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["product-reviews"],
+        }),
+      ]);
     },
+
     onError: () => {
+      setActionMessage("");
       setActionError(
         "Unable to delete this review. Please try again."
       );
     },
+
+    onSettled: () => {
+      setDeletingReviewId(null);
+    },
   });
 
-  // Search and rating filters
-  const filteredReviews = useMemo(() => {
-    const searchTerm = search.trim().toLowerCase();
-
-    return reviews.filter((review) => {
-      const product = products.find(
-        (item) =>
-          String(item.id) === String(review.productId)
+  const replyMutation = useMutation({
+    mutationFn: async ({ reviewId, reply }) => {
+      const response = await apiClient.patch(
+        `/reviews/${reviewId}`,
+        {
+          adminReply: reply,
+          adminReplyAt: new Date().toISOString(),
+          adminReplyBy: "Posture&Co Support",
+        }
       );
 
-      const productName = product?.name || "";
-      const username = review.username || "";
-      const comment = review.comment || "";
+      return response.data;
+    },
 
-      const matchesSearch = [
-        productName,
-        username,
-        comment,
-      ].some((value) =>
-        value.toLowerCase().includes(searchTerm)
+    onSuccess: async () => {
+      setActionError("");
+      setActionMessage("Reply saved successfully.");
+      setSelectedReview(null);
+      setReplyDraft("");
+
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["admin-reviews"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["product-reviews"],
+        }),
+      ]);
+    },
+
+    onError: () => {
+      setActionMessage("");
+      setActionError(
+        "Unable to save the reply. Please try again."
+      );
+    },
+  });
+
+
+  const deleteReplyMutation = useMutation({
+    mutationFn: async (reviewId) => {
+      const response = await apiClient.patch(
+        `/reviews/${reviewId}`,
+        {
+          adminReply: "",
+          adminReplyAt: null,
+          adminReplyBy: "",
+        }
       );
 
-      const matchesRating =
-        ratingFilter === "all" ||
-        Number(review.rating) === Number(ratingFilter);
+      return response.data;
+    },
 
-      return matchesSearch && matchesRating;
-    });
-  }, [reviews, products, search, ratingFilter]);
+    onSuccess: async () => {
+      setActionError("");
+      setActionMessage("Reply deleted successfully.");
+      setSelectedReview(null);
+      setReplyDraft("");
 
-  // Pagination: 10 reviews per page
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["admin-reviews"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["product-reviews"],
+        }),
+      ]);
+    },
+
+    onError: () => {
+      setActionMessage("");
+      setActionError(
+        "Unable to delete the reply. Please try again."
+      );
+    },
+  });
+
+ 
+
+const filteredReviews = useMemo(() => {
+  const searchTerm = search.trim().toLowerCase();
+
+  const latestReviews = [...reviews].sort((a, b) => {
+    const dateA = new Date(a.createdAt || 0).getTime();
+    const dateB = new Date(b.createdAt || 0).getTime();
+
+    return dateB - dateA;
+  });
+
+  return latestReviews.filter((review) => {
+    const product = products.find(
+      (item) =>
+        String(item.id) === String(review.productId)
+    );
+
+    const productName = product?.name || "";
+    const username = review.username || "";
+    const comment = review.comment || "";
+
+    const matchesSearch = [
+      productName,
+      username,
+      comment,
+    ].some((value) =>
+      String(value).toLowerCase().includes(searchTerm)
+    );
+
+    const matchesRating =
+      ratingFilter === "all" ||
+      Number(review.rating) === Number(ratingFilter);
+
+    return matchesSearch && matchesRating;
+  });
+}, [reviews, products, search, ratingFilter]);
+
+
   const pagination = usePagination(filteredReviews, 10);
 
+ 
   const averageRating = reviews.length
     ? (
         reviews.reduce(
@@ -112,16 +223,81 @@ export default function AdminReviews() {
       ).toFixed(1)
     : "0.0";
 
-  function handleDelete(review) {
-    const confirmed = window.confirm(
-      `Delete the review by ${review.username || "this customer"}? This action cannot be undone.`
-    );
 
-    if (confirmed) {
-      setActionError("");
-      deleteMutation.mutate(review.id);
-    }
+  function openReplyModal(review) {
+    setSelectedReview(review);
+    setReplyDraft(review.adminReply || "");
+    setActionError("");
+    setActionMessage("");
   }
+
+
+  function closeReplyModal() {
+    if (
+      replyMutation.isPending ||
+      deleteReplyMutation.isPending
+    ) {
+      return;
+    }
+
+    setSelectedReview(null);
+    setReplyDraft("");
+    setActionError("");
+  }
+
+  
+  function handleDelete(review) {
+    setActionError("");
+    setActionMessage("");
+    setDeletingReviewId(review.id);
+    deleteMutation.mutate(review.id);
+  }
+
+ 
+  function handleDeleteReply() {
+    if (
+      !selectedReview?.adminReply ||
+      deleteReplyMutation.isPending
+    ) {
+      return;
+    }
+
+    setActionError("");
+    setActionMessage("");
+    deleteReplyMutation.mutate(selectedReview.id);
+  }
+
+
+  function handleSaveReply(event) {
+    event.preventDefault();
+
+    if (!selectedReview) return;
+
+    const reply = replyDraft.trim();
+
+    if (!reply) {
+      setActionMessage("");
+      setActionError("Please write a reply first.");
+      return;
+    }
+
+    if (reply.length > 500) {
+      setActionMessage("");
+      setActionError(
+        "Replies must be 500 characters or fewer."
+      );
+      return;
+    }
+
+    setActionError("");
+    setActionMessage("");
+
+    replyMutation.mutate({
+      reviewId: selectedReview.id,
+      reply,
+    });
+  }
+
 
   function formatDate(date) {
     if (!date) return "—";
@@ -139,39 +315,63 @@ export default function AdminReviews() {
     });
   }
 
+  
+  function renderReplyButton(review) {
+    return (
+      <button
+        type="button"
+        onClick={() => openReplyModal(review)}
+        className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-[#252525] px-3 text-xs font-semibold text-white transition hover:bg-[#444]"
+      >
+        <MessageSquare size={14} />
+        {review.adminReply ? "Edit reply" : "Reply"}
+      </button>
+    );
+  }
+
+  
+  function renderDeleteButton(review) {
+    return (
+      <button
+        type="button"
+        onClick={() => handleDelete(review)}
+        disabled={deletingReviewId === review.id}
+        aria-label={`Delete review by ${
+          review.username || "customer"
+        }`}
+        title="Delete review"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#eeeeec] text-[#77776f] transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {deletingReviewId === review.id ? (
+          <LoaderCircle
+            size={16}
+            className="animate-spin"
+          />
+        ) : (
+          <Trash2 size={16} />
+        )}
+      </button>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-[1400px]">
-      {/* Page heading */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#85857d]">
-            Store management
-          </p>
+      
+      <div>
+        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#85857d]">
+          Store management
+        </p>
 
-          <h1 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#252525] sm:text-4xl">
-            Customer Reviews
-          </h1>
+        <h1 className="mt-2 font-display text-3xl font-medium tracking-tight text-[#252525] sm:text-4xl">
+          Customer Reviews
+        </h1>
 
-          <p className="mt-2 max-w-xl text-sm leading-6 text-[#77776f]">
-            Manage customer feedback and monitor product ratings.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => refetch()}
-          disabled={isLoading}
-          className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-lg border border-[#e8e6df] px-4 text-xs font-semibold text-[#252525] transition hover:bg-[#f8f7f3] disabled:opacity-50 sm:self-auto"
-        >
-          <LoaderCircle
-            size={15}
-            className={isLoading ? "animate-spin" : ""}
-          />
-          Refresh
-        </button>
+        <p className="mt-2 max-w-xl text-sm leading-6 text-[#77776f]">
+          Manage customer feedback and monitor product ratings.
+        </p>
       </div>
 
-      {/* Summary cards */}
+    
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="rounded-xl border border-[#eeeeec] bg-white p-5 sm:p-6">
           <div className="flex items-center justify-between">
@@ -234,8 +434,9 @@ export default function AdminReviews() {
         </div>
       </div>
 
-      {/* Reviews section */}
+     
       <section className="mt-8 overflow-hidden rounded-xl border border-[#eeeeec] bg-white">
+        
         <div className="border-b border-[#eeeeec] p-5 sm:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
@@ -291,7 +492,17 @@ export default function AdminReviews() {
           </div>
         </div>
 
-        {actionError && (
+        {actionMessage && (
+          <div
+            role="status"
+            className="w-full border-b border-green-100 bg-green-50 px-6 py-3 text-xs leading-5 text-green-700"
+          >
+            {actionMessage}
+          </div>
+        )}
+
+
+        {actionError && !selectedReview && (
           <div
             role="alert"
             className="mx-5 mt-5 flex items-start gap-2 rounded-lg bg-red-50 p-3 text-xs text-red-700 sm:mx-6"
@@ -303,12 +514,18 @@ export default function AdminReviews() {
 
         {isLoading ? (
           <div className="flex min-h-52 items-center justify-center gap-3 text-sm text-[#77776f]">
-            <LoaderCircle size={18} className="animate-spin" />
+            <LoaderCircle
+              size={18}
+              className="animate-spin"
+            />
             Loading customer reviews...
           </div>
         ) : isError ? (
           <div className="flex min-h-52 flex-col items-center justify-center px-5 text-center">
-            <AlertCircle size={25} className="text-red-500" />
+            <AlertCircle
+              size={25}
+              className="text-red-500"
+            />
 
             <p className="mt-3 text-sm font-semibold text-[#252525]">
               Could not load reviews
@@ -344,7 +561,7 @@ export default function AdminReviews() {
           </div>
         ) : (
           <>
-            {/* Desktop table */}
+           
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[850px] text-left">
                 <thead className="bg-[#faf9f6]">
@@ -358,7 +575,7 @@ export default function AdminReviews() {
                     </th>
 
                     <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-[#77776f]">
-                      Comment
+                      Comment / Reply status
                     </th>
 
                     <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-[#77776f]">
@@ -366,7 +583,7 @@ export default function AdminReviews() {
                     </th>
 
                     <th className="px-6 py-4 text-right text-[10px] font-bold uppercase tracking-wider text-[#77776f]">
-                      Action
+                      Actions
                     </th>
                   </tr>
                 </thead>
@@ -412,22 +629,23 @@ export default function AdminReviews() {
                           <p className="whitespace-pre-wrap break-words text-xs leading-6 text-[#55554f]">
                             {review.comment || "No comment"}
                           </p>
+
+                          <p className="mt-2 text-[10px] text-[#85857d]">
+                            {review.adminReply
+                              ? "Reply published"
+                              : "Not replied"}
+                          </p>
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-5 text-xs text-[#77776f]">
                           {formatDate(review.createdAt)}
                         </td>
 
-                        <td className="px-6 py-5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(review)}
-                            disabled={deleteMutation.isPending}
-                            aria-label={`Delete review by ${review.username || "customer"}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#eeeeec] text-[#77776f] transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            <Trash2 size={16} />
-                          </button>
+                        <td className="px-6 py-5">
+                          <div className="flex items-center justify-end gap-2">
+                            {renderReplyButton(review)}
+                            {renderDeleteButton(review)}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -436,7 +654,6 @@ export default function AdminReviews() {
               </table>
             </div>
 
-            {/* Mobile review cards */}
             <div className="divide-y divide-[#eeeeec] md:hidden">
               {pagination.pageItems.map((review) => {
                 const product = products.find(
@@ -462,15 +679,7 @@ export default function AdminReviews() {
                         </p>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(review)}
-                        disabled={deleteMutation.isPending}
-                        aria-label="Delete review"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#eeeeec] text-[#77776f] hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                      >
-                        <Trash2 size={16} />
-                      </button>
+                      {renderDeleteButton(review)}
                     </div>
 
                     <div className="mt-3 flex items-center gap-2">
@@ -496,6 +705,16 @@ export default function AdminReviews() {
                     <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-[#55554f]">
                       {review.comment || "No comment"}
                     </p>
+
+                    <div className="mt-3 flex items-center justify-between gap-3">
+                      <span className="text-[10px] text-[#85857d]">
+                        {review.adminReply
+                          ? "Reply published"
+                          : "Not replied"}
+                      </span>
+
+                      {renderReplyButton(review)}
+                    </div>
                   </article>
                 );
               })}
@@ -511,6 +730,193 @@ export default function AdminReviews() {
         pageSize={pagination.pageSize}
         onPageChange={pagination.setPage}
       />
+
+    
+      {selectedReview && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeReplyModal();
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reply-modal-title"
+            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#85857d]">
+                  Customer feedback
+                </p>
+
+                <h2
+                  id="reply-modal-title"
+                  className="mt-2 text-xl font-semibold text-[#252525]"
+                >
+                  {selectedReview.adminReply
+                    ? "Edit reply"
+                    : "Reply to review"}
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={closeReplyModal}
+                disabled={
+                  replyMutation.isPending ||
+                  deleteReplyMutation.isPending
+                }
+                aria-label="Close reply modal"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#eeeeec] text-[#77776f] hover:bg-[#f8f7f3] disabled:opacity-50"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+          
+            <div className="mt-5 rounded-xl bg-[#faf9f6] p-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-semibold text-[#252525]">
+                  {selectedReview.username || "Customer"}
+                </p>
+
+                <span className="flex shrink-0 items-center gap-1 text-xs text-amber-500">
+                  <Star size={14} fill="currentColor" />
+                  {Number(selectedReview.rating) || 0}/5
+                </span>
+              </div>
+
+              <p className="mt-1 text-[10px] text-[#85857d]">
+                {formatDate(selectedReview.createdAt)}
+              </p>
+
+              <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-[#55554f]">
+                {selectedReview.comment || "No comment"}
+              </p>
+            </div>
+
+            {selectedReview.adminReply && (
+              <p className="mt-4 break-words text-xs text-[#77776f]">
+                Current reply: {selectedReview.adminReply}
+              </p>
+            )}
+
+            
+            <form
+              onSubmit={handleSaveReply}
+              className="mt-5"
+            >
+              <label
+                htmlFor="admin-review-reply"
+                className="mb-2 block text-xs font-semibold text-[#252525]"
+              >
+                Your reply
+              </label>
+
+              <textarea
+                id="admin-review-reply"
+                value={replyDraft}
+                onChange={(event) => {
+                  setReplyDraft(event.target.value);
+                  setActionError("");
+                }}
+                maxLength={500}
+                rows={5}
+                placeholder="Write a helpful response to the customer..."
+                required
+                autoFocus
+                className="w-full resize-y rounded-xl border border-[#e8e6df] bg-white p-3 text-sm leading-6 outline-none transition focus:border-[#77776f]"
+              />
+
+              <div className="mt-1 flex items-center justify-between gap-3">
+                <span className="text-[10px] text-[#85857d]">
+                  {replyDraft.length}/500 characters
+                </span>
+
+                {actionError && (
+                  <span
+                    role="alert"
+                    className="text-xs text-red-600"
+                  >
+                    {actionError}
+                  </span>
+                )}
+              </div>
+
+            
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                {selectedReview.adminReply && (
+                  <button
+                    type="button"
+                    onClick={handleDeleteReply}
+                    disabled={
+                      replyMutation.isPending ||
+                      deleteReplyMutation.isPending
+                    }
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-red-200 px-4 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {deleteReplyMutation.isPending ? (
+                      <LoaderCircle
+                        size={14}
+                        className="animate-spin"
+                      />
+                    ) : (
+                      <Trash2 size={14} />
+                    )}
+
+                    {deleteReplyMutation.isPending
+                      ? "Deleting..."
+                      : "Delete reply"}
+                  </button>
+                )}
+
+                <div className="ml-auto flex gap-3">
+                  <button
+                    type="button"
+                    onClick={closeReplyModal}
+                    disabled={
+                      replyMutation.isPending ||
+                      deleteReplyMutation.isPending
+                    }
+                    className="min-h-10 rounded-lg border border-[#e8e6df] px-4 text-xs font-semibold text-[#252525] hover:bg-[#f8f7f3] disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={
+                      replyMutation.isPending ||
+                      deleteReplyMutation.isPending ||
+                      !replyDraft.trim()
+                    }
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#252525] px-4 text-xs font-semibold text-white transition hover:bg-[#444] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {replyMutation.isPending ? (
+                      <LoaderCircle
+                        size={14}
+                        className="animate-spin"
+                      />
+                    ) : (
+                      <Send size={14} />
+                    )}
+
+                    {replyMutation.isPending
+                      ? "Saving..."
+                      : selectedReview.adminReply
+                        ? "Update reply"
+                        : "Post reply"}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
